@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetris</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="game">
+        <aside class="panel hold-panel">
+            <h2>Hold</h2>
+            <canvas id="hold" width="96" height="96"></canvas>
+        </aside>
+
+        <section class="board-wrap">
+            <canvas id="board" width="300" height="600"></canvas>
+            <div id="overlay" class="overlay">
+                <div id="overlayTitle">Tetris</div>
+                <button id="startButton" type="button">Start</button>
+            </div>
+        </section>
+
+        <aside class="panel next-panel">
+            <h2>Next</h2>
+            <div id="next"></div>
+            <div class="stats">
+                <div><span>Score</span><strong id="score">0</strong></div>
+                <div><span>Lines</span><strong id="lines">0</strong></div>
+                <div><span>Level</span><strong id="level">1</strong></div>
+            </div>
+        </aside>
+    </main>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
