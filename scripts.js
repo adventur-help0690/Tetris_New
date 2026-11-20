@@ -4,16 +4,18 @@
 
 const COLS = 10;
 const VISIBLE_ROWS = 20;
-const HIDDEN_ROWS = 2;
+const HIDDEN_ROWS = 20;
 const ROWS = VISIBLE_ROWS + HIDDEN_ROWS;
 const CELL_SIZE = 30;
 const FRAME_MS = 1000 / 60;
+const LOCK_DELAY_MS = 500;
+const MAX_LOCK_RESETS = 15;
+const PREVIEW_COUNT = 5;
+// Handlings
 const ARR_FRAMES = 0.6;
 const DAS_FRAMES = 8;
 const SDF_MULTIPLIER = 40;
-const LOCK_DELAY_MS = 500;
-const MAX_LOCK_RESETS = 15;
-const PREVIEW_COUNT = 3;
+
 
 const COLORS = {
     I: "#35c9d0",
@@ -22,7 +24,8 @@ const COLORS = {
     O: "#f2d13d",
     S: "#58c85b",
     T: "#ad62d5",
-    Z: "#e65353"
+    Z: "#e65353",
+    G: "#808080" // Garbage minos (used in multiplayer modes, but since not implemented, this is used for SRS testing through generating maps in the board)
 };
 
 const PIECES = {
@@ -59,6 +62,33 @@ const I_KICKS = {
     "3>0": [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
     "0>3": [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]]
 };
+
+const testing = true; // Set to true to test SRS rotations with a custom board and bag. Set to false for normal gameplay.
+const testBoard = [
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000010",
+    "0000000011",
+    "0000000001",
+    "1111001101",
+    "1111100001",
+    "1111110001",
+    "1111110011",
+    "1111110111",
+    "1111111001",
+    "1111111011"
+];
+const testBag = ["T", "T", "Z", "T"] // Append at the start of the bag. After that follow the same 7-bag rule.
+
+
 
 // ================================
 // 2. GAME STATE
@@ -120,7 +150,12 @@ function fillQueue() {
 }
 
 function makePiece(type) {
-    return { type, x: 3, y: 0, rotation: 0 };
+    return {
+        type,
+        x: 3,
+        y: HIDDEN_ROWS - 2,
+        rotation: 0
+    };
 }
 
 function pieceCells(piece, rotation = piece.rotation) {
@@ -208,18 +243,25 @@ function hardDrop() {
 
 function lockPiece() {
     if (!currentPiece) return;
-    let toppedOut = false;
 
-    for (const [cellX, cellY] of pieceCells(currentPiece)) {
-        const x = currentPiece.x + cellX;
-        const y = currentPiece.y + cellY;
-        if (y < HIDDEN_ROWS) toppedOut = true;
-        if (y >= 0 && y < ROWS) board[y][x] = currentPiece.type;
-    }
+    const cells = pieceCells(currentPiece).map(([cellX, cellY]) => ({
+        x: currentPiece.x + cellX,
+        y: currentPiece.y + cellY
+    }));
 
-    if (toppedOut) {
+    // Top out: a block was forced above the 20-row Buffer Zone.
+    const toppedOut = cells.some(({ y }) => y < 0);
+
+    // Lock out: every cell of the piece locks above the Skyline.
+    const lockedOut = cells.every(({ y }) => y >= 0 && y < HIDDEN_ROWS);
+
+    if (toppedOut || lockedOut) {
         endGame();
         return;
+    }
+
+    for (const { x, y } of cells) {
+        if (y >= 0 && y < ROWS) board[y][x] = currentPiece.type;
     }
 
     clearLines();
@@ -276,8 +318,32 @@ function holdCurrentPiece() {
     renderHold();
 }
 
+//================================
+// 6. BOARD ULTILITIES & TEST SETUP
+//================================
+
+function generateBoard(rows) {
+    if (rows.length !== VISIBLE_ROWS) {
+        throw new Error(`Expected ${VISIBLE_ROWS} rows`);
+    }
+
+    return Array.from({ length: ROWS }, (_, y) => {
+        if (y < HIDDEN_ROWS) {
+            return Array(COLS).fill(null);
+        }
+
+        const row = rows[y - HIDDEN_ROWS];
+
+        if (row.length !== COLS || !/^[01]+$/.test(row)) {
+            throw new Error(`Invalid board row: ${row}`);
+        }
+
+        return [...row].map(cell => cell === "1" ? "G" : null);
+    });
+}
+
 // ================================
-// 6. RENDERING
+// 7. RENDERING
 // ================================
 
 function drawCell(context, x, y, type, size) {
@@ -362,7 +428,7 @@ function render() {
 }
 
 // ================================
-// 7. INPUT & HANDLING
+// 8. INPUT & HANDLING
 // ================================
 
 function setActiveDirection() {
@@ -388,8 +454,8 @@ function updateHorizontalHandling() {
 
 function handleKeyDown(event) {
     const key = event.key.toLowerCase();
-    const direction = key === "arrowleft" || key === "a" ? -1 :
-        key === "arrowright" || key === "d" ? 1 : 0;
+    const direction = key === "arrowleft" ? -1 :
+        key === "arrowright" ? 1 : 0;
     if (direction || ["arrowdown", "arrowup", " ", "x", "z", "c", "shift"].includes(key)) {
         event.preventDefault();
     }
@@ -399,7 +465,7 @@ function handleKeyDown(event) {
         heldDirections = heldDirections.filter(value => value !== direction);
         heldDirections.push(direction);
         setActiveDirection();
-    } else if (key === "arrowdown" || key === "s") {
+    } else if (key === "arrowdown") {
         softDrop = true;
     } else if (key === "arrowup" || key === "x") {
         rotatePiece(1);
@@ -414,19 +480,19 @@ function handleKeyDown(event) {
 
 function handleKeyUp(event) {
     const key = event.key.toLowerCase();
-    if (key === "arrowdown" || key === "s") softDrop = false;
-    if (key === "arrowleft" || key === "a") {
+    if (key === "arrowdown") softDrop = false;
+    if (key === "arrowleft") {
         heldDirections = heldDirections.filter(value => value !== -1);
         setActiveDirection();
     }
-    if (key === "arrowright" || key === "d") {
+    if (key === "arrowright") {
         heldDirections = heldDirections.filter(value => value !== 1);
         setActiveDirection();
     }
 }
 
 // ================================
-// 8. GAME LOOP
+// 9. GAME LOOP
 // ================================
 
 function updateFrame() {
@@ -468,12 +534,17 @@ function gameLoop(timestamp) {
 }
 
 // ================================
-// 9. GAME CONTROLS
+// 10. GAME CONTROLS
 // ================================
 
 function startGame() {
-    board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-    bag = [];
+    if (testing) {
+        board = generateBoard(testBoard);
+        bag = [...testBag];
+    } else {
+        board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        bag = [];
+    }
     queue = [];
     heldPiece = null;
     canHold = true;
