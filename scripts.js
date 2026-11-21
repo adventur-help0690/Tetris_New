@@ -25,7 +25,7 @@ const COLORS = {
     S: "#58c85b",
     T: "#ad62d5",
     Z: "#e65353",
-    G: "#808080" // Garbage minos (used in multiplayer modes, but since not implemented, this is used for SRS testing through generating maps in the board)
+    G: "#808080" // Garbage minos (used in multiplayer modes, but since not implemented, this is used for testing through generating maps in the board)
 };
 
 const PIECES = {
@@ -69,24 +69,24 @@ const testBoard = [
     "0000000000",
     "0000000000",
     "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000100000",
-    "0000000000",
-    "1111011111",
-    "1111001111",
-    "1111011111"
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110"
 ];
-const testBag = ["T", "T", "T", "T", "T", "T", "T"] // Append at the start of the bag. After that follow the same 7-bag rule.
+const testBag = ["I", "I", "I", "I"] // Append at the start of the bag. After that follow the same 7-bag rule.
 const DEBUGGING = true; // Set to true to show debugging information in the action text. Set to false to hide it.
 
 
@@ -108,6 +108,9 @@ const linesElement = document.getElementById("lines");
 const levelElement = document.getElementById("level");
 const lineActionElement = document.getElementById("lineAction");
 const spinActionElement = document.getElementById("spinAction");
+const comboActionElement = document.getElementById("combo");
+const b2bActionElement = document.getElementById("b2bCounter");
+const perfectClearElement = document.getElementById("perfectClear");
 const scoreActionElement = document.getElementById("scoreAction");
 
 let board;
@@ -119,6 +122,9 @@ let canHold = true;
 let score = 0;
 let lines = 0;
 let level = 1;
+let comboCount = 0;
+let hasPreviousLineClear = false;
+let b2bCount = 0;
 let running = false;
 let previousTime = 0;
 let frameAccumulator = 0;
@@ -336,7 +342,7 @@ function lockPiece() {
 
     const spin = getTSpinType(currentPiece);
     const result = clearLines(spin);
-    showActionText(result.cleared, spin, result.points);
+    showActionText(result.cleared, spin, result.points, result.allClear);
     canHold = true;
     renderHold();
     spawnPiece();
@@ -354,17 +360,46 @@ function clearLines(spin = null) {
     }
 
     let lineClearPoints = 0;
+    let allClear = false;
+    let baseClearPoints = 0;
+    const b2bEligible = cleared > 0 && (cleared === 4 || spin !== null);
 
     if (spin) {
         const spinPoints = spin === "Mini T-spin"
             ? [100, 200, 400, 0]
             : [400, 800, 1200, 1600];
-        lineClearPoints = spinPoints[cleared] * level;
-        score += lineClearPoints;
+        baseClearPoints = spinPoints[cleared];
     } else if (cleared > 0) {
         const points = [0, 100, 300, 500, 800];
-        lineClearPoints = (points[cleared] || points[4]) * level;
-        score += lineClearPoints;
+        baseClearPoints = points[cleared] || points[4];
+    }
+
+    if (cleared > 0) {
+        comboCount = hasPreviousLineClear ? comboCount + 1 : 0;
+        hasPreviousLineClear = true;
+
+        if (b2bEligible) {
+            b2bCount++;
+        } else {
+            b2bCount = 0;
+        }
+    } else {
+        comboCount = 0;
+        hasPreviousLineClear = false;
+    }
+
+    lineClearPoints = baseClearPoints * level;
+    if (b2bEligible) lineClearPoints += baseClearPoints * 0.5 * level;
+    if (cleared > 0) lineClearPoints += baseClearPoints * comboCount * level;
+    score += lineClearPoints;
+
+    if (cleared > 0) {
+        allClear = board.every(row => row.every(cell => cell === null));
+        if (allClear) {
+            const allClearPoints = [0, 800, 1200, 1800, 2000][cleared] * level;
+            lineClearPoints += allClearPoints;
+            score += allClearPoints;
+        }
     }
 
     if (cleared > 0) {
@@ -374,13 +409,16 @@ function clearLines(spin = null) {
     } else if (spin) {
         updateStats();
     }
-    return { cleared, points: lineClearPoints };
+    return { cleared, points: lineClearPoints, allClear };
 }
 
-function showActionText(cleared, spin, points = 0) {
+function showActionText(cleared, spin, points = 0, allClear = false) {
     const lineNames = ["", "Single", "Double", "Triple", "Tetris"];
     lineActionElement.textContent = cleared > 0 ? lineNames[cleared] || "Tetris" : "";
     spinActionElement.textContent = spin || "";
+    comboActionElement.textContent = comboCount > 0 ? `#${comboCount} Combo` : "";
+    b2bActionElement.textContent = b2bCount > 1 ? `B2B x${b2bCount}` : "";
+    perfectClearElement.textContent = allClear ? "All clear" : "";
     scoreActionElement.textContent = DEBUGGING && points > 0 ? `+${points}` : "";
 }
 
@@ -647,6 +685,9 @@ function startGame() {
     canHold = true;
     score = 0;
     lines = 0;
+    b2bCount = 0;
+    comboCount = 0;
+    hasPreviousLineClear = false;
     level = 1;
     gravityAccumulator = 0;
     lockTimer = 0;
@@ -659,6 +700,8 @@ function startGame() {
     lastActionWasRotation = false;
     lineActionElement.textContent = "";
     spinActionElement.textContent = "";
+    b2bActionElement.textContent = "";
+    document.getElementById("perfectClear").textContent = "";
     scoreActionElement.textContent = "";
     fillQueue();
     spawnPiece();

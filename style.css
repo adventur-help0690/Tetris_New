@@ -63,6 +63,7 @@ body {
 #lineAction,
 #spinAction,
 #combo,
+#b2bCounter,
 #perfectClear,
 #scoreAction {
     min-height: 24px;
@@ -80,6 +81,10 @@ body {
 
 #combo {
     color: #f472b6;
+}
+
+#b2bCounter {
+    color: #60a5fa;
 }
 
 #perfectClear {
