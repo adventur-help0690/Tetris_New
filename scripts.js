@@ -75,18 +75,19 @@ const testBoard = [
     "0000000000",
     "0000000000",
     "0000000000",
-    "0000000010",
-    "0000000011",
-    "0000000001",
-    "1111001101",
-    "1111100001",
-    "1111110001",
-    "1111110011",
-    "1111110111",
-    "1111111001",
-    "1111111011"
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000100000",
+    "0000000000",
+    "1111011111",
+    "1111001111",
+    "1111011111"
 ];
-const testBag = ["T", "T", "Z", "T"] // Append at the start of the bag. After that follow the same 7-bag rule.
+const testBag = ["T", "T", "T", "T", "T", "T", "T"] // Append at the start of the bag. After that follow the same 7-bag rule.
+const DEBUGGING = true; // Set to true to show debugging information in the action text. Set to false to hide it.
 
 
 
@@ -105,6 +106,9 @@ const startButton = document.getElementById("startButton");
 const scoreElement = document.getElementById("score");
 const linesElement = document.getElementById("lines");
 const levelElement = document.getElementById("level");
+const lineActionElement = document.getElementById("lineAction");
+const spinActionElement = document.getElementById("spinAction");
+const scoreActionElement = document.getElementById("scoreAction");
 
 let board;
 let bag = [];
@@ -126,6 +130,7 @@ let heldDirections = [];
 let activeDirection = 0;
 let dasElapsed = 0;
 let arrElapsed = 0;
+let lastActionWasRotation = false;
 
 // ================================
 // 3. PIECES & COLLISION
@@ -180,6 +185,53 @@ function isGrounded(piece = currentPiece) {
     return collides(piece, 0, 1);
 }
 
+function getCornerState(piece) {
+    const centerX = piece.x + 1;
+    const centerY = piece.y + 1;
+    const corners = [
+        [-1, -1], // top-left
+        [1, -1],  // top-right
+        [-1, 1],  // bottom-left
+        [1, 1]    // bottom-right
+    ];
+
+    return corners.map(([offsetX, offsetY]) => {
+        const x = centerX + offsetX;
+        const y = centerY + offsetY;
+        return x < 0 || x >= COLS || y < 0 || y >= ROWS ||
+            board[y][x] !== null;
+    });
+}
+
+function isTSpin(piece) {
+    return getTSpinType(piece) !== null;
+}
+
+function getTSpinType(piece) {
+    if (!piece || piece.type !== "T" || !lastActionWasRotation) return null;
+
+    const [topLeft, topRight, bottomLeft, bottomRight] = getCornerState(piece);
+    const occupiedCorners =
+        Number(topLeft) + Number(topRight) +
+        Number(bottomLeft) + Number(bottomRight);
+
+    if (occupiedCorners < 2) return null;
+
+    let frontCornersFilled;
+    if (piece.rotation === 0) {
+        frontCornersFilled = topLeft && topRight;
+    } else if (piece.rotation === 1) {
+        frontCornersFilled = topRight && bottomRight;
+    } else if (piece.rotation === 2) {
+        frontCornersFilled = bottomLeft && bottomRight;
+    } else {
+        frontCornersFilled = topLeft && bottomLeft;
+    }
+
+    if (occupiedCorners >= 3 && frontCornersFilled) return "T-spin";
+    return "Mini T-spin";
+}
+
 function resetLockAfterManipulation(wasGrounded) {
     if (wasGrounded && lockResets < MAX_LOCK_RESETS) {
         lockTimer = 0;
@@ -195,6 +247,7 @@ function moveHorizontal(direction) {
     if (!currentPiece || collides(currentPiece, direction, 0)) return false;
     const wasGrounded = isGrounded();
     currentPiece.x += direction;
+    lastActionWasRotation = false;
     resetLockAfterManipulation(wasGrounded);
     return true;
 }
@@ -212,26 +265,43 @@ function rotatePiece(direction) {
             currentPiece.x += kickX;
             currentPiece.y -= kickY;
             currentPiece.rotation = to;
+            lastActionWasRotation = true;
             resetLockAfterManipulation(wasGrounded);
             return;
         }
     }
 }
 
-function moveDown(awardPoint = false) {
+function moveDown(awardPoint = false, invalidateSpin = true) {
     if (!currentPiece || collides(currentPiece, 0, 1)) return false;
+
     currentPiece.y++;
-    lockTimer = 0;
+
+    if (invalidateSpin) {
+        lastActionWasRotation = false;
+    }
+
     if (awardPoint) {
         score++;
         updateStats();
     }
+
     return true;
 }
 
 function hardDrop() {
     let distance = 0;
-    while (moveDown(false)) distance++;
+
+    while (moveDown(false, false)) {
+        distance++;
+    }
+
+    // A piece that travelled downward after rotating
+    // wasn't rotated directly into its final position.
+    if (distance > 0) {
+        lastActionWasRotation = false;
+    }
+
     score += distance * 2;
     updateStats();
     lockPiece();
@@ -264,12 +334,15 @@ function lockPiece() {
         if (y >= 0 && y < ROWS) board[y][x] = currentPiece.type;
     }
 
-    clearLines();
+    const spin = getTSpinType(currentPiece);
+    const result = clearLines(spin);
+    showActionText(result.cleared, spin, result.points);
     canHold = true;
+    renderHold();
     spawnPiece();
 }
 
-function clearLines() {
+function clearLines(spin = null) {
     let cleared = 0;
     for (let y = ROWS - 1; y >= 0; y--) {
         if (board[y].every(cell => cell !== null)) {
@@ -280,13 +353,35 @@ function clearLines() {
         }
     }
 
-    if (cleared > 0) {
+    let lineClearPoints = 0;
+
+    if (spin) {
+        const spinPoints = spin === "Mini T-spin"
+            ? [100, 200, 400, 0]
+            : [400, 800, 1200, 1600];
+        lineClearPoints = spinPoints[cleared] * level;
+        score += lineClearPoints;
+    } else if (cleared > 0) {
         const points = [0, 100, 300, 500, 800];
-        score += (points[cleared] || points[4]) * level;
+        lineClearPoints = (points[cleared] || points[4]) * level;
+        score += lineClearPoints;
+    }
+
+    if (cleared > 0) {
         lines += cleared;
         level = Math.floor(lines / 10) + 1;
         updateStats();
+    } else if (spin) {
+        updateStats();
     }
+    return { cleared, points: lineClearPoints };
+}
+
+function showActionText(cleared, spin, points = 0) {
+    const lineNames = ["", "Single", "Double", "Triple", "Tetris"];
+    lineActionElement.textContent = cleared > 0 ? lineNames[cleared] || "Tetris" : "";
+    spinActionElement.textContent = spin || "";
+    scoreActionElement.textContent = DEBUGGING && points > 0 ? `+${points}` : "";
 }
 
 function spawnPiece() {
@@ -296,6 +391,7 @@ function spawnPiece() {
     gravityAccumulator = 0;
     lockTimer = 0;
     lockResets = 0;
+    lastActionWasRotation = false;
     if (collides(currentPiece)) endGame();
     renderNext();
 }
@@ -303,6 +399,7 @@ function spawnPiece() {
 function holdCurrentPiece() {
     if (!currentPiece || !canHold) return;
     const outgoing = currentPiece.type;
+    lastActionWasRotation = false;
     if (heldPiece === null) {
         heldPiece = outgoing;
         spawnPiece();
@@ -384,7 +481,7 @@ function renderBoard() {
     }
 }
 
-function drawPreview(context, canvas, type) {
+function drawPreview(context, canvas, type, color = COLORS[type]) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (!type) return;
     const cells = PIECES[type];
@@ -396,13 +493,13 @@ function drawPreview(context, canvas, type) {
     const offsetX = (canvas.width - (maxX - minX + 1) * size) / 2;
     const offsetY = (canvas.height - (maxY - minY + 1) * size) / 2;
     for (const [x, y] of cells) {
-        context.fillStyle = COLORS[type];
+        context.fillStyle = color;
         context.fillRect(offsetX + (x - minX) * size + 1, offsetY + (y - minY) * size + 1, size - 2, size - 2);
     }
 }
 
 function renderHold() {
-    drawPreview(holdContext, holdCanvas, heldPiece);
+    drawPreview(holdContext, holdCanvas, heldPiece, canHold ? COLORS[heldPiece] : COLORS.G);
 }
 
 function renderNext() {
@@ -559,6 +656,10 @@ function startGame() {
     softDrop = false;
     heldDirections = [];
     activeDirection = 0;
+    lastActionWasRotation = false;
+    lineActionElement.textContent = "";
+    spinActionElement.textContent = "";
+    scoreActionElement.textContent = "";
     fillQueue();
     spawnPiece();
     updateStats();

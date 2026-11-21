@@ -1,4 +1,6 @@
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 :root {
     color-scheme: dark;
@@ -50,6 +52,44 @@ body {
     height: 600px;
 }
 
+.action-text {
+    width: 120px;
+    margin-top: 12px;
+    text-align: right;
+    pointer-events: none;
+    text-shadow: 0 2px 4px #000;
+}
+
+#lineAction,
+#spinAction,
+#combo,
+#perfectClear,
+#scoreAction {
+    min-height: 24px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#lineAction {
+    color: #ffffff; /* White */
+}
+
+#spinAction {
+    color: #ad62d5; /* Purple for T piece */
+}
+
+#combo {
+    color: #f472b6;
+}
+
+#perfectClear {
+    color: #f59e0b; /* Gold */
+}
+
+#scoreAction {
+    color: #ffffff; /* White */
+}
+
 #hold {
     display: block;
     width: 96px;
@@ -88,7 +128,9 @@ body {
     font-size: 14px;
 }
 
-.stats span { color: #adb5c3; }
+.stats span {
+    color: #adb5c3;
+}
 
 .overlay {
     position: absolute;
@@ -100,7 +142,9 @@ body {
     background: #080a0fbb;
 }
 
-.overlay.hidden { display: none; }
+.overlay.hidden {
+    display: none;
+}
 
 #overlayTitle {
     font-size: 32px;
