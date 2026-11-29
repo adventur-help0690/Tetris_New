@@ -18,13 +18,13 @@
                 <div id="lineAction"></div>
                 <div id="b2bCounter"></div>
                 <div id="combo"></div>
-                <div id="perfectClear"></div>
                 <div id="scoreAction"></div> <!-- Debugging purpose, hide it if debug mode is off -->
             </div>
         </aside>
 
         <section class="board-wrap">
             <canvas id="board" width="300" height="600"></canvas>
+            <div id="perfectClear" class="perfect-clear" aria-live="polite"></div>
             <div id="overlay" class="overlay">
                 <div id="overlayTitle">Tetris</div>
                 <button id="startButton" type="button">Start</button>
@@ -36,9 +36,19 @@
             <div id="next"></div>
             <div class="stats">
                 <div><span>Score</span><strong id="score">0</strong></div>
-                <div><span>Lines</span><strong id="lines">0</strong></div>
-                <div><span>Level</span><strong id="level">1</strong></div>
+                <div id="linesStat"><span id="linesLabel">Lines</span><strong id="lines">0</strong></div>
+                <div id="levelStat"><span>Level</span><strong id="level">1</strong></div>
+                <div id="timeStat"><span>Time</span><strong id="time">0:00</strong></div>
             </div>
+            <label class="mode-select" for="gameMode">Mode
+                <select id="gameMode">
+                    <option value="40L">40 Lines</option>
+                    <option value="Blitz">Blitz</option>
+                    <option value="20G">20G</option>
+                    <option value="20TSD">20 TSD</option>
+                    <option value="Endless" selected>Endless</option>
+                </select>
+            </label>
         </aside>
     </main>
 

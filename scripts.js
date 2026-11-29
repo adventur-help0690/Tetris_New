@@ -1,6 +1,6 @@
-// ================================
+// =================================================================================
 // 1. CONFIGURATION
-// ================================
+// =================================================================================
 
 const COLS = 10;
 const VISIBLE_ROWS = 20;
@@ -16,6 +16,38 @@ const ARR_FRAMES = 0.6;
 const DAS_FRAMES = 8;
 const SDF_MULTIPLIER = 40;
 
+const BLITZ_DURATION_MS = 120000;
+const DECAY_DURATION_MS = 3000; // For fading effects of action text and perfect clear text.
+const COUNTDOWN_SECONDS = 3;
+
+const gameModes = {
+    "40L": {
+        id: "40L",
+        name: "40 Lines",
+        description: "Clear 40 lines as fast as possible."
+    },
+    "Blitz": {
+        id: "Blitz",
+        name: "Blitz",
+        description: "Score as many points as possible in 2 minutes."
+    },
+    "20G": {
+        id: "20G",
+        name: "20G",
+        description: "Clear 20 lines with increased gravity."
+    },
+    "20TSD": {
+        id: "20TSD",
+        name: "20 TSD",
+        description: "Clear 20 lines with T-Spin Doubles only."
+    },
+    "Endless": {
+        id: "Endless",
+        name: "Endless",
+        description: "Play indefinitely and try to achieve the highest score."
+    }
+};
+let currentGameMode = gameModes["Endless"];
 
 const COLORS = {
     I: "#35c9d0",
@@ -25,7 +57,7 @@ const COLORS = {
     S: "#58c85b",
     T: "#ad62d5",
     Z: "#e65353",
-    G: "#808080" // Garbage minos (used in multiplayer modes, but since not implemented, this is used for testing through generating maps in the board)
+    G: "#808080" // Garbage minos (used for testing through generating maps in the board)
 };
 
 const PIECES = {
@@ -63,40 +95,49 @@ const I_KICKS = {
     "0>3": [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]]
 };
 
+const ROTATION_180_KICKS = {
+    "0>2": [[0, 0], [0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0]],
+    "2>0": [[0, 0], [0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0]],
+    "1>3": [[0, 0], [1, 0], [1, 2], [1, 1], [0, 2], [0, 1]],
+    "3>1": [[0, 0], [-1, 0], [-1, 2], [-1, 1], [0, 2], [0, 1]]
+};
+
 const testing = true; // Set to true to test SRS rotations with a custom board and bag. Set to false for normal gameplay.
-const testBoard = [
+let testBoard = [
     "0000000000",
     "0000000000",
     "0000000000",
     "0000000000",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110"
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "0000000000",
+    "1001111111",
+    "1001111111"
 ];
-const testBag = ["I", "I", "I", "I"] // Append at the start of the bag. After that follow the same 7-bag rule.
+// testBoard = Array(20).fill("0000000000"); // Empty board
+const testBag = ["O"] // Append at the start of the bag. After that follow the same 7-bag rule.
 const DEBUGGING = true; // Set to true to show debugging information in the action text. Set to false to hide it.
 
 
 
-// ================================
+// =================================================================================
 // 2. GAME STATE
-// ================================
+// =================================================================================
 
 const boardCanvas = document.getElementById("board");
 const boardContext = boardCanvas.getContext("2d");
+document.documentElement.style.setProperty("--decay-duration", `${DECAY_DURATION_MS}ms`);
 const holdCanvas = document.getElementById("hold");
 const holdContext = holdCanvas.getContext("2d");
 const nextContainer = document.getElementById("next");
@@ -105,7 +146,11 @@ const overlayTitle = document.getElementById("overlayTitle");
 const startButton = document.getElementById("startButton");
 const scoreElement = document.getElementById("score");
 const linesElement = document.getElementById("lines");
+const linesLabel = document.getElementById("linesLabel");
+const timeElement = document.getElementById("time");
 const levelElement = document.getElementById("level");
+const levelStat = document.getElementById("levelStat");
+const gameModeSelect = document.getElementById("gameMode");
 const lineActionElement = document.getElementById("lineAction");
 const spinActionElement = document.getElementById("spinAction");
 const comboActionElement = document.getElementById("combo");
@@ -118,9 +163,14 @@ let bag = [];
 let queue = [];
 let currentPiece = null;
 let heldPiece = null;
+let startCountdownTimer = null;
 let canHold = true;
 let score = 0;
 let lines = 0;
+let remainingLines = 40;
+let remainingTSD = 20;
+let remainingTimeMs = BLITZ_DURATION_MS;
+let elapsedTimeMs = 0;
 let level = 1;
 let comboCount = 0;
 let hasPreviousLineClear = false;
@@ -137,10 +187,11 @@ let activeDirection = 0;
 let dasElapsed = 0;
 let arrElapsed = 0;
 let lastActionWasRotation = false;
+let lastRotationKickIndex = -1;
 
-// ================================
+// =================================================================================
 // 3. PIECES & COLLISION
-// ================================
+// =================================================================================
 
 function refillBag() {
     const pieces = Object.keys(PIECES);
@@ -234,8 +285,19 @@ function getTSpinType(piece) {
         frontCornersFilled = topLeft && bottomLeft;
     }
 
-    if (occupiedCorners >= 3 && frontCornersFilled) return "T-spin";
+    if (occupiedCorners >= 3 && (frontCornersFilled || lastRotationKickIndex === 4)) return "T-spin";
     return "Mini T-spin";
+}
+
+function getSpinType(piece) {
+    if (!piece || piece.type === "O" || !lastActionWasRotation) return null;
+    if (piece.type === "T") return getTSpinType(piece);
+
+    const directions = [[0, -1], [1, 0], [-1, 0], [0, 1]];
+    const canMove = directions.some(([offsetX, offsetY]) =>
+        !collides(piece, offsetX, offsetY)
+    );
+    return canMove ? null : `${piece.type}-spin`;
 }
 
 function resetLockAfterManipulation(wasGrounded) {
@@ -245,15 +307,16 @@ function resetLockAfterManipulation(wasGrounded) {
     }
 }
 
-// ================================
+// =================================================================================
 // 4. MOVEMENT & ROTATION
-// ================================
+// =================================================================================
 
 function moveHorizontal(direction) {
     if (!currentPiece || collides(currentPiece, direction, 0)) return false;
     const wasGrounded = isGrounded();
     currentPiece.x += direction;
     lastActionWasRotation = false;
+    lastRotationKickIndex = -1;
     resetLockAfterManipulation(wasGrounded);
     return true;
 }
@@ -263,15 +326,18 @@ function rotatePiece(direction) {
     const from = currentPiece.rotation;
     const to = (from + direction + 4) % 4;
     const key = `${from}>${to}`;
-    const kicks = currentPiece.type === "I" ? I_KICKS[key] : JLSTZ_KICKS[key];
+    const kicks = direction === 2
+        ? ROTATION_180_KICKS[key]
+        : currentPiece.type === "I" ? I_KICKS[key] : JLSTZ_KICKS[key];
     const wasGrounded = isGrounded();
 
-    for (const [kickX, kickY] of kicks) {
+    for (const [kickIndex, [kickX, kickY]] of kicks.entries()) {
         if (!collides(currentPiece, kickX, -kickY, to)) {
             currentPiece.x += kickX;
             currentPiece.y -= kickY;
             currentPiece.rotation = to;
             lastActionWasRotation = true;
+            lastRotationKickIndex = kickIndex;
             resetLockAfterManipulation(wasGrounded);
             return;
         }
@@ -285,6 +351,7 @@ function moveDown(awardPoint = false, invalidateSpin = true) {
 
     if (invalidateSpin) {
         lastActionWasRotation = false;
+        lastRotationKickIndex = -1;
     }
 
     if (awardPoint) {
@@ -306,6 +373,7 @@ function hardDrop() {
     // wasn't rotated directly into its final position.
     if (distance > 0) {
         lastActionWasRotation = false;
+        lastRotationKickIndex = -1;
     }
 
     score += distance * 2;
@@ -313,9 +381,9 @@ function hardDrop() {
     lockPiece();
 }
 
-// ================================
+// =================================================================================
 // 5. LOCKING & LINE CLEARING
-// ================================
+// =================================================================================
 
 function lockPiece() {
     if (!currentPiece) return;
@@ -336,19 +404,26 @@ function lockPiece() {
         return;
     }
 
+    const spin = getSpinType(currentPiece);
+    const isTSpin = currentPiece.type === "T" && spin !== null;
+
     for (const { x, y } of cells) {
         if (y >= 0 && y < ROWS) board[y][x] = currentPiece.type;
     }
 
-    const spin = getTSpinType(currentPiece);
-    const result = clearLines(spin);
-    showActionText(result.cleared, spin, result.points, result.allClear);
+    const result = clearLines(spin, isTSpin);
+    showActionText(result.cleared, spin, result.points, result.allClear, currentPiece.type);
+    const modeOutcome = handleGameMode({ type: "lineClear", cleared: result.cleared, spin });
+    if (modeOutcome) {
+        endGame(modeOutcome);
+        return;
+    }
     canHold = true;
     renderHold();
     spawnPiece();
 }
 
-function clearLines(spin = null) {
+function clearLines(spin = null, isTSpin = false) {
     let cleared = 0;
     for (let y = ROWS - 1; y >= 0; y--) {
         if (board[y].every(cell => cell !== null)) {
@@ -360,11 +435,11 @@ function clearLines(spin = null) {
     }
 
     let lineClearPoints = 0;
-    let allClear = false;
+    const allClear = cleared > 0 && board.every(row => row.every(cell => cell === null));
     let baseClearPoints = 0;
-    const b2bEligible = cleared > 0 && (cleared === 4 || spin !== null);
+    const b2bEligible = cleared > 0 && (cleared === 4 || spin !== null || allClear);
 
-    if (spin) {
+    if (isTSpin) {
         const spinPoints = spin === "Mini T-spin"
             ? [100, 200, 400, 0]
             : [400, 800, 1200, 1600];
@@ -394,7 +469,6 @@ function clearLines(spin = null) {
     score += lineClearPoints;
 
     if (cleared > 0) {
-        allClear = board.every(row => row.every(cell => cell === null));
         if (allClear) {
             const allClearPoints = [0, 800, 1200, 1800, 2000][cleared] * level;
             lineClearPoints += allClearPoints;
@@ -404,22 +478,46 @@ function clearLines(spin = null) {
 
     if (cleared > 0) {
         lines += cleared;
-        level = Math.floor(lines / 10) + 1;
+        level = currentGameMode.id === "Endless" || currentGameMode.id === "Blitz"
+            ? Math.floor(lines / 10) + 1
+            : 1;
         updateStats();
-    } else if (spin) {
+    } else if (isTSpin) {
         updateStats();
     }
     return { cleared, points: lineClearPoints, allClear };
 }
 
-function showActionText(cleared, spin, points = 0, allClear = false) {
+function showActionText(cleared, spin, points = 0, allClear = false, pieceType = null) {
     const lineNames = ["", "Single", "Double", "Triple", "Tetris"];
-    lineActionElement.textContent = cleared > 0 ? lineNames[cleared] || "Tetris" : "";
-    spinActionElement.textContent = spin || "";
-    comboActionElement.textContent = comboCount > 0 ? `#${comboCount} Combo` : "";
+    setActionText(lineActionElement, cleared > 0 ? lineNames[cleared] || "Tetris" : "");
+    setActionText(spinActionElement, spin || "");
+    spinActionElement.style.color = spin && pieceType ? COLORS[pieceType] : "";
+    setActionText(comboActionElement, comboCount > 0 ? `#${comboCount} Combo` : "");
+    b2bActionElement.classList.remove("action-fade");
+    b2bActionElement.style.opacity = "";
+    b2bActionElement.style.visibility = "";
     b2bActionElement.textContent = b2bCount > 1 ? `B2B x${b2bCount}` : "";
-    perfectClearElement.textContent = allClear ? "All clear" : "";
-    scoreActionElement.textContent = DEBUGGING && points > 0 ? `+${points}` : "";
+    setPerfectClear(allClear);
+    setActionText(scoreActionElement, DEBUGGING && points > 0 ? `+${points}` : "");
+}
+
+function setActionText(element, text) {
+    element.classList.remove("action-fade");
+    element.textContent = text;
+    if (text) {
+        void element.offsetWidth;
+        element.classList.add("action-fade");
+    }
+}
+
+function setPerfectClear(isVisible) {
+    perfectClearElement.classList.remove("animate");
+    perfectClearElement.textContent = isVisible ? "ALL CLEAR" : "";
+    if (isVisible) {
+        void perfectClearElement.offsetWidth;
+        perfectClearElement.classList.add("animate");
+    }
 }
 
 function spawnPiece() {
@@ -430,6 +528,7 @@ function spawnPiece() {
     lockTimer = 0;
     lockResets = 0;
     lastActionWasRotation = false;
+    lastRotationKickIndex = -1;
     if (collides(currentPiece)) endGame();
     renderNext();
 }
@@ -438,6 +537,7 @@ function holdCurrentPiece() {
     if (!currentPiece || !canHold) return;
     const outgoing = currentPiece.type;
     lastActionWasRotation = false;
+    lastRotationKickIndex = -1;
     if (heldPiece === null) {
         heldPiece = outgoing;
         spawnPiece();
@@ -453,9 +553,9 @@ function holdCurrentPiece() {
     renderHold();
 }
 
-//================================
+// =================================================================================
 // 6. BOARD ULTILITIES & TEST SETUP
-//================================
+//==================================================================================
 
 function generateBoard(rows) {
     if (rows.length !== VISIBLE_ROWS) {
@@ -477,9 +577,9 @@ function generateBoard(rows) {
     });
 }
 
-// ================================
+// =================================================================================
 // 7. RENDERING
-// ================================
+// =================================================================================
 
 function drawCell(context, x, y, type, size) {
     context.fillStyle = COLORS[type];
@@ -554,17 +654,74 @@ function renderNext() {
 
 function updateStats() {
     scoreElement.textContent = score.toLocaleString();
-    linesElement.textContent = String(lines);
+    if (currentGameMode.id === "40L") {
+        linesElement.textContent = String(remainingLines);
+    } else if (currentGameMode.id === "20TSD") {
+        linesElement.textContent = String(remainingTSD);
+    } else {
+        linesElement.textContent = String(lines);
+    }
+    const displayedTimeMs = currentGameMode.id === "Blitz" ? remainingTimeMs : elapsedTimeMs;
+    const totalSeconds = currentGameMode.id === "Blitz"
+        ? Math.ceil(displayedTimeMs / 1000)
+        : Math.floor(displayedTimeMs / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = String(totalSeconds % 60).padStart(2, "0");
+    timeElement.textContent = `${minutes}:${seconds}`;
     levelElement.textContent = String(level);
+}
+
+function handleGameMode(event) {
+    if (event.type === "timerTick") {
+        elapsedTimeMs += event.elapsed;
+        if (currentGameMode.id === "Blitz") {
+            remainingTimeMs = Math.max(0, remainingTimeMs - event.elapsed);
+        }
+        updateStats();
+        return currentGameMode.id === "Blitz" && remainingTimeMs === 0 ? "Time Up" : null;
+    }
+
+    if (event.type !== "lineClear") return null;
+
+    if (currentGameMode.id === "40L") {
+        remainingLines -= event.cleared;
+        updateStats();
+        return remainingLines <= 0 ? "Finish" : null;
+    }
+
+    if (currentGameMode.id === "20G") {
+        return lines >= 20 ? "Finish" : null;
+    }
+
+    if (currentGameMode.id === "20TSD") {
+        if (event.cleared === 0) return null;
+        if (event.cleared !== 2 || event.spin !== "T-spin") {
+            return "Game Over";
+        }
+        remainingTSD -= event.cleared;
+        updateStats();
+        return remainingTSD <= 0 ? "Finish" : null;
+    }
+
+    return null;
+}
+
+function handleGameModeSelection() {
+    currentGameMode = gameModes[gameModeSelect.value];
+    linesLabel.textContent = currentGameMode.id === "40L" ? "Remaining lines" :
+        currentGameMode.id === "20TSD" ? "Remaining TSD" :
+            "Lines";
+    levelStat.hidden = ["40L", "20G", "20TSD"].includes(currentGameMode.id);
+    updateStats();
 }
 
 function render() {
     renderBoard();
 }
 
-// ================================
+// =================================================================================
 // 8. INPUT & HANDLING
-// ================================
+// =================================================================================
 
 function setActiveDirection() {
     const nextDirection = heldDirections.length ? heldDirections[heldDirections.length - 1] : 0;
@@ -591,7 +748,7 @@ function handleKeyDown(event) {
     const key = event.key.toLowerCase();
     const direction = key === "arrowleft" ? -1 :
         key === "arrowright" ? 1 : 0;
-    if (direction || ["arrowdown", "arrowup", " ", "x", "z", "c", "shift"].includes(key)) {
+    if (direction || ["arrowdown", "arrowup", " ", "a", "x", "z", "c", "shift"].includes(key)) {
         event.preventDefault();
     }
     if (!running || event.repeat) return;
@@ -604,6 +761,8 @@ function handleKeyDown(event) {
         softDrop = true;
     } else if (key === "arrowup" || key === "x") {
         rotatePiece(1);
+    } else if (key === "a") {
+        rotatePiece(2);
     } else if (key === "z") {
         rotatePiece(-1);
     } else if (key === " ") {
@@ -626,22 +785,27 @@ function handleKeyUp(event) {
     }
 }
 
-// ================================
+// =================================================================================
 // 9. GAME LOOP
-// ================================
+// =================================================================================
 
 function updateFrame() {
     if (!running || !currentPiece) return;
     updateHorizontalHandling();
 
-    const gravityFrames = GRAVITY_FRAMES[Math.min(level - 1, GRAVITY_FRAMES.length - 1)];
-    gravityAccumulator += (softDrop ? SDF_MULTIPLIER : 1) / gravityFrames;
-    while (gravityAccumulator >= 1) {
-        if (moveDown(softDrop)) {
-            gravityAccumulator -= 1;
-        } else {
-            gravityAccumulator = 0;
-            break;
+    if (currentGameMode.id === "20G") {
+        while (moveDown()) { }
+        gravityAccumulator = 0;
+    } else {
+        const gravityFrames = GRAVITY_FRAMES[Math.min(level - 1, GRAVITY_FRAMES.length - 1)];
+        gravityAccumulator += (softDrop ? SDF_MULTIPLIER : 1) / gravityFrames;
+        while (gravityAccumulator >= 1) {
+            if (moveDown(softDrop)) {
+                gravityAccumulator -= 1;
+            } else {
+                gravityAccumulator = 0;
+                break;
+            }
         }
     }
 
@@ -656,9 +820,16 @@ function updateFrame() {
 function gameLoop(timestamp) {
     if (!running) return;
     if (!previousTime) previousTime = timestamp;
-    const elapsed = Math.min(timestamp - previousTime, 250);
+    const elapsed = Math.max(timestamp - previousTime, 0);
     previousTime = timestamp;
-    frameAccumulator += elapsed;
+    frameAccumulator += Math.min(elapsed, 250);
+
+    const modeOutcome = handleGameMode({ type: "timerTick", elapsed });
+    if (modeOutcome) {
+        endGame(modeOutcome);
+        render();
+        return;
+    }
 
     while (frameAccumulator >= FRAME_MS && running) {
         updateFrame();
@@ -668,11 +839,33 @@ function gameLoop(timestamp) {
     if (running) requestAnimationFrame(gameLoop);
 }
 
-// ================================
+// =================================================================================
 // 10. GAME CONTROLS
-// ================================
+// =================================================================================
 
 function startGame() {
+    if (running || startCountdownTimer !== null) return;
+
+    let countdown = COUNTDOWN_SECONDS;
+    overlayTitle.textContent = String(countdown);
+    startButton.hidden = true;
+    startButton.disabled = true;
+    gameModeSelect.disabled = true;
+    overlay.classList.remove("hidden");
+
+    startCountdownTimer = window.setInterval(() => {
+        countdown -= 1;
+        if (countdown === 0) {
+            window.clearInterval(startCountdownTimer);
+            startCountdownTimer = null;
+            beginGame();
+        } else {
+            overlayTitle.textContent = String(countdown);
+        }
+    }, 1000);
+}
+
+function beginGame() {
     if (testing) {
         board = generateBoard(testBoard);
         bag = [...testBag];
@@ -685,6 +878,10 @@ function startGame() {
     canHold = true;
     score = 0;
     lines = 0;
+    remainingLines = 40;
+    remainingTSD = 20;
+    remainingTimeMs = BLITZ_DURATION_MS;
+    elapsedTimeMs = 0;
     b2bCount = 0;
     comboCount = 0;
     hasPreviousLineClear = false;
@@ -698,29 +895,40 @@ function startGame() {
     heldDirections = [];
     activeDirection = 0;
     lastActionWasRotation = false;
-    lineActionElement.textContent = "";
-    spinActionElement.textContent = "";
+    lastRotationKickIndex = -1;
+    setActionText(lineActionElement, "");
+    setActionText(spinActionElement, "");
+    b2bActionElement.classList.remove("action-fade");
+    b2bActionElement.style.opacity = "";
+    b2bActionElement.style.visibility = "";
     b2bActionElement.textContent = "";
-    document.getElementById("perfectClear").textContent = "";
-    scoreActionElement.textContent = "";
+    setActionText(comboActionElement, "");
+    setPerfectClear(false);
+    setActionText(scoreActionElement, "");
+    handleGameModeSelection();
     fillQueue();
     spawnPiece();
     updateStats();
     renderHold();
     overlay.classList.add("hidden");
     running = true;
+    gameModeSelect.disabled = true;
     requestAnimationFrame(gameLoop);
 }
 
-function endGame() {
+function endGame(title = "Game Over") {
     running = false;
     currentPiece = null;
-    overlayTitle.textContent = "Game Over";
+    overlayTitle.textContent = title;
     startButton.textContent = "Restart";
+    startButton.hidden = false;
+    startButton.disabled = false;
+    gameModeSelect.disabled = false;
     overlay.classList.remove("hidden");
     render();
 }
 
+gameModeSelect.addEventListener("change", handleGameModeSelection);
 startButton.addEventListener("click", startGame);
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
@@ -731,5 +939,6 @@ window.addEventListener("blur", () => {
 });
 
 board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+handleGameModeSelection();
 renderBoard();
 renderHold();

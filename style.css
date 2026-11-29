@@ -64,7 +64,6 @@ body {
 #spinAction,
 #combo,
 #b2bCounter,
-#perfectClear,
 #scoreAction {
     min-height: 24px;
     font-size: 20px;
@@ -72,11 +71,13 @@ body {
 }
 
 #lineAction {
-    color: #ffffff; /* White */
+    color: #ffffff;
+    /* White */
 }
 
 #spinAction {
-    color: #ad62d5; /* Purple for T piece */
+    color: #ad62d5;
+    /* Default - Purple for T piece */
 }
 
 #combo {
@@ -88,11 +89,77 @@ body {
 }
 
 #perfectClear {
-    color: #f59e0b; /* Gold */
+    color: #f59e0b;
+    /* Yellow */
+    text-align: center;
+    /* Centered */
+    font-size: 60px;
 }
 
 #scoreAction {
-    color: #ffffff; /* White */
+    color: #ffffff;
+    /* White */
+}
+
+.action-fade {
+    animation: action-fade-out var(--decay-duration) ease-out forwards;
+}
+
+@keyframes action-fade-out {
+    from {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+.perfect-clear {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    color: #f59e0b;
+    font-size: 30px;
+    font-weight: bold;
+    pointer-events: none;
+    text-shadow: 0 2px 6px #000;
+    transform: translate(-50%, -50%);
+}
+
+.perfect-clear.animate {
+    animation: all-clear-pop var(--decay-duration) ease-out forwards;
+}
+
+@keyframes all-clear-pop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2);
+        visibility: visible;
+    }
+
+    10% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    20% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    55% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.85);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2);
+        visibility: hidden;
+    }
 }
 
 #hold {
@@ -135,6 +202,23 @@ body {
 
 .stats span {
     color: #adb5c3;
+}
+
+.mode-select {
+    display: block;
+    margin-top: 10px;
+    color: #adb5c3;
+    font-size: 14px;
+}
+
+.mode-select select {
+    width: 100%;
+    margin-top: 4px;
+    padding: 5px;
+    border: 1px solid #303744;
+    background: #080a0f;
+    color: #f5f7ff;
+    font: inherit;
 }
 
 .overlay {

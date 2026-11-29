@@ -6,6 +6,7 @@
 - Multiple piece preview (customizable)
 - Hard drop, Hold, and soft drop mechanics
 - Adding 180 rotation system (Similar to TETR.IO and Jstris)
+- All-spin and All-spin mini mechanics (T-spin, I-spin, L-spin, J-spin, S-spin, Z-spin) from TETR.IO
 - Adjustable line clear delay (0 for instant line clear, 1-2000ms for animation)
 - ARE (Automatic Repeat Entry) and DCD (DAS Cut Delay) mechanics
 ## Customization
