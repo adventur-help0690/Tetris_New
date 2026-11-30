@@ -57,7 +57,7 @@ const COLORS = {
     S: "#58c85b",
     T: "#ad62d5",
     Z: "#e65353",
-    G: "#808080" // Garbage minos (used for testing through generating maps in the board)
+    G: "#808080" // Garbage minos
 };
 
 const PIECES = {
@@ -102,7 +102,7 @@ const ROTATION_180_KICKS = {
     "3>1": [[0, 0], [-1, 0], [-1, 2], [-1, 1], [0, 2], [0, 1]]
 };
 
-const testing = true; // Set to true to test SRS rotations with a custom board and bag. Set to false for normal gameplay.
+const testing = false; // Set to true to test SRS rotations with a custom board and bag. Set to false for normal gameplay.
 let testBoard = [
     "0000000000",
     "0000000000",

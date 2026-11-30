@@ -1,0 +1,78 @@
+// =================================================================================
+// 7. RENDERING
+// =================================================================================
+
+function drawCell(context, x, y, type, size) {
+    context.fillStyle = COLORS[type];
+    context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+    context.fillStyle = "#ffffff30";
+    context.fillRect(x * size + 2, y * size + 2, size - 4, Math.max(2, size * 0.12));
+}
+
+function renderBoard() {
+    boardContext.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
+    boardContext.fillStyle = "#080a0f";
+    boardContext.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
+
+    for (let y = HIDDEN_ROWS; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+            const type = board[y][x];
+            if (type) drawCell(boardContext, x, y - HIDDEN_ROWS, type, CELL_SIZE);
+            boardContext.strokeStyle = "#ffffff0d";
+            boardContext.strokeRect(x * CELL_SIZE, (y - HIDDEN_ROWS) * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+        }
+    }
+
+    if (!currentPiece) return;
+    let ghostY = currentPiece.y;
+    while (!collides(currentPiece, 0, ghostY - currentPiece.y + 1)) ghostY++;
+
+    boardContext.globalAlpha = 0.22;
+    for (const [x, y] of pieceCells(currentPiece)) {
+        const visibleY = ghostY + y - HIDDEN_ROWS;
+        if (visibleY >= 0) drawCell(boardContext, currentPiece.x + x, visibleY, currentPiece.type, CELL_SIZE);
+    }
+    boardContext.globalAlpha = 1;
+
+    for (const [x, y] of pieceCells(currentPiece)) {
+        const visibleY = currentPiece.y + y - HIDDEN_ROWS;
+        if (visibleY >= 0) drawCell(boardContext, currentPiece.x + x, visibleY, currentPiece.type, CELL_SIZE);
+    }
+}
+
+function drawPreview(context, canvas, type, color = COLORS[type]) {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    if (!type) return;
+    const cells = PIECES[type];
+    const minX = Math.min(...cells.map(([x]) => x));
+    const maxX = Math.max(...cells.map(([x]) => x));
+    const minY = Math.min(...cells.map(([, y]) => y));
+    const maxY = Math.max(...cells.map(([, y]) => y));
+    const size = 20;
+    const offsetX = (canvas.width - (maxX - minX + 1) * size) / 2;
+    const offsetY = (canvas.height - (maxY - minY + 1) * size) / 2;
+    for (const [x, y] of cells) {
+        context.fillStyle = color;
+        context.fillRect(offsetX + (x - minX) * size + 1, offsetY + (y - minY) * size + 1, size - 2, size - 2);
+    }
+}
+
+function renderHold() {
+    drawPreview(holdContext, holdCanvas, heldPiece, canHold ? COLORS[heldPiece] : COLORS.G);
+}
+
+function renderNext() {
+    nextContainer.replaceChildren();
+    queue.slice(0, PREVIEW_COUNT).forEach(type => {
+        const canvas = document.createElement("canvas");
+        canvas.className = "preview";
+        canvas.width = 96;
+        canvas.height = 72;
+        drawPreview(canvas.getContext("2d"), canvas, type);
+        nextContainer.appendChild(canvas);
+    });
+}
+
+function render() {
+    renderBoard();
+}

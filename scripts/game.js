@@ -1,0 +1,157 @@
+// =================================================================================
+// 9. GAME LOOP
+// =================================================================================
+
+function updateFrame() {
+    if (!running || !currentPiece) return;
+    updateHorizontalHandling();
+
+    if (currentGameMode.id === "20G") {
+        while (moveDown()) { }
+        gravityAccumulator = 0;
+    } else {
+        const gravityFrames = GRAVITY_FRAMES[Math.min(level - 1, GRAVITY_FRAMES.length - 1)];
+        gravityAccumulator += (softDrop ? SDF_MULTIPLIER : 1) / gravityFrames;
+        while (gravityAccumulator >= 1) {
+            if (moveDown(softDrop)) {
+                gravityAccumulator -= 1;
+            } else {
+                gravityAccumulator = 0;
+                break;
+            }
+        }
+    }
+
+    if (isGrounded()) {
+        lockTimer += FRAME_MS;
+        if (lockTimer >= LOCK_DELAY_MS) lockPiece();
+    } else {
+        lockTimer = 0;
+    }
+}
+
+function gameLoop(timestamp) {
+    if (!running) return;
+    if (!previousTime) previousTime = timestamp;
+    const elapsed = Math.max(timestamp - previousTime, 0);
+    previousTime = timestamp;
+    frameAccumulator += Math.min(elapsed, 250);
+
+    const modeOutcome = handleGameMode({ type: "timerTick", elapsed });
+    if (modeOutcome) {
+        endGame(modeOutcome);
+        render();
+        return;
+    }
+
+    while (frameAccumulator >= FRAME_MS && running) {
+        updateFrame();
+        frameAccumulator -= FRAME_MS;
+    }
+    render();
+    if (running) requestAnimationFrame(gameLoop);
+}
+
+// =================================================================================
+// 10. GAME CONTROLS
+// =================================================================================
+
+function startGame() {
+    if (running || startCountdownTimer !== null) return;
+
+    let countdown = COUNTDOWN_SECONDS;
+    overlayTitle.textContent = String(countdown);
+    startButton.hidden = true;
+    startButton.disabled = true;
+    gameModeSelect.disabled = true;
+    overlay.classList.remove("hidden");
+
+    startCountdownTimer = window.setInterval(() => {
+        countdown -= 1;
+        if (countdown === 0) {
+            window.clearInterval(startCountdownTimer);
+            startCountdownTimer = null;
+            beginGame();
+        } else {
+            overlayTitle.textContent = String(countdown);
+        }
+    }, 1000);
+}
+
+function beginGame() {
+    if (testing) {
+        board = generateBoard(testBoard);
+        bag = [...testBag];
+    } else {
+        board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        bag = [];
+    }
+    queue = [];
+    heldPiece = null;
+    canHold = true;
+    score = 0;
+    lines = 0;
+    remainingLines = 40;
+    remainingTSD = 20;
+    remainingTimeMs = BLITZ_DURATION_MS;
+    elapsedTimeMs = 0;
+    b2bCount = 0;
+    comboCount = 0;
+    hasPreviousLineClear = false;
+    level = 1;
+    gravityAccumulator = 0;
+    lockTimer = 0;
+    lockResets = 0;
+    frameAccumulator = 0;
+    previousTime = 0;
+    softDrop = false;
+    heldDirections = [];
+    activeDirection = 0;
+    lastActionWasRotation = false;
+    lastRotationKickIndex = -1;
+    setActionText(lineActionElement, "");
+    setActionText(spinActionElement, "");
+    b2bActionElement.classList.remove("action-fade");
+    b2bActionElement.style.opacity = "";
+    b2bActionElement.style.visibility = "";
+    b2bActionElement.textContent = "";
+    setActionText(comboActionElement, "");
+    setPerfectClear(false);
+    setActionText(scoreActionElement, "");
+    handleGameModeSelection();
+    fillQueue();
+    spawnPiece();
+    updateStats();
+    renderHold();
+    overlay.classList.add("hidden");
+    running = true;
+    gameModeSelect.disabled = true;
+    requestAnimationFrame(gameLoop);
+}
+
+function endGame(title = "Game Over") {
+    running = false;
+    currentPiece = null;
+    overlayTitle.textContent = title;
+    startButton.textContent = "Restart";
+    startButton.hidden = false;
+    startButton.disabled = false;
+    gameModeSelect.disabled = false;
+    overlay.classList.remove("hidden");
+    render();
+}
+
+gameModeSelect.addEventListener("change", handleGameModeSelection);
+startButton.addEventListener("click", startGame);
+window.addEventListener("keydown", handleKeyDown);
+window.addEventListener("keyup", handleKeyUp);
+window.addEventListener("blur", () => {
+    softDrop = false;
+    heldDirections = [];
+    activeDirection = 0;
+});
+
+board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+handleGameModeSelection();
+renderBoard();
+renderHold();
