@@ -1,34 +1,191 @@
-# Tetris - Modern HTML
-## Contents
-### Mechanics
-- SRS rotation system and SRS kicktable
-- 7-bag randomizer system
-- Multiple piece preview (customizable)
-- Hard drop, Hold, and soft drop mechanics
-- Adding 180 rotation system (Similar to TETR.IO and Jstris)
-- All-spin and All-spin mini mechanics (T-spin, I-spin, L-spin, J-spin, S-spin, Z-spin) from TETR.IO
-- Adjustable line clear delay (0 for instant line clear, 1-2000ms for animation)
-- ARE (Automatic Repeat Entry) and DCD (DAS Cut Delay) mechanics
-## Customization
-- Customizable keybinds
-- Customizable sprites and colors
- + Support PNG, JPG, and GIF formats
-- Customizable handings (ARR, DAS, SDF, and more)
-- Customizable background music and sound effects
- + Support MP3, WAV, and OGG formats
-- Customizable background images
- + Support PNG, JPG, and GIF formats
+# Modern Tetris - HTML (v0.3.1)
 
-### Current controls
-- Move: Left/Right arrows or A/D
-- Soft drop: Down arrow or S
-- Rotate clockwise: Up arrow or X
-- Rotate counterclockwise: Z
-- Hard drop: Space
-- Hold: C or Shift
+A browser-based modern Tetris game built with HTML canvas and vanilla JavaScript.
 
-### Initial handling
-The game simulation runs at 60 frames per second. Current handling is fixed at
-ARR 0.6F, DAS 8F, DCD 0F, and SDF 40x. Changing direction immediately moves
-the piece and starts a fresh DAS charge.
+## Features
 
+- 10-column by 20-visible-row playfield with a 20-row hidden buffer
+- Seven-bag piece randomization
+- Five-piece next queue
+- Single-use hold system
+- Ghost piece
+- Super Rotation System (SRS) for J, L, S, T, Z, and I pieces
+- 180-degree rotation support
+- 500 ms lock delay with up to 15 successful lock resets
+- DAS, ARR, and soft-drop handling
+- T-spin and other piece-spin detection
+- Back-to-back chains, combos, all clears, and animated action feedback
+- Five game modes
+
+## Running the Game
+
+Open `main.html` in a modern desktop browser, or serve the project directory with any local static file server.
+
+```powershell
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000/main.html`.
+
+## Controls
+
+| Action | Key |
+|---|---|
+| Move left | Left Arrow |
+| Move right | Right Arrow |
+| Soft drop | Down Arrow |
+| Clockwise rotation | Up Arrow or X |
+| 180-degree rotation | A |
+| Counterclockwise rotation | Z |
+| Hard drop | Space |
+| Hold piece | C or Shift |
+
+Movement uses an 8-frame DAS delay and a 0.6-frame ARR. Holding a key keeps moving after the DAS delay. Soft drop moves pieces downward faster and awards 1 point per dropped row. Hard drop awards 2 points per dropped row.
+
+## Hold and Piece Queue
+
+- Each new bag contains one I, J, L, O, S, T, and Z piece in shuffled order.
+- The next queue shows and draws from five upcoming pieces.
+- Pressing Hold exchanges the active piece with the held piece.
+- The hold piece can only be used once per piece lock. Holding another piece does not become available again until the next piece has locked.
+- The first hold stores the current piece and immediately spawns the next queued piece.
+
+## Ghost Piece
+
+A translucent version of the active piece is rendered at the lowest position its shape can currently occupy. It helps visualize where the piece will land without affecting collision or scoring.
+
+## Rotation and Wall Kicks
+
+The game uses SRS wall kick tables for J, L, S, T, Z, and I tetrominoes. Clockwise, counterclockwise, and 180-degree rotations try the appropriate kick offsets if the base rotation is blocked.
+
+The O piece is not rotated. A successful rotation is tracked for spin detection. Horizontal movement invalidates the most recent rotation for spin purposes.
+
+## Locking
+
+- A piece locks after it has been grounded for 500 ms.
+- Pieces may reset the lock timer up to 15 times by being moved or rotated while grounded.
+- A hard drop locks the piece immediately.
+- Locking a piece above the 20-row buffer or with every block in the hidden top area ends the game.
+
+## Line Clears and Spin Detection
+
+Ordinary line clear points are:
+
+| Clear | Base points |
+|---|---:|
+| Single | 100 |
+| Double | 300 |
+| Triple | 500 |
+| Tetris (4 lines) | 800 |
+
+T-spin base points are:
+
+| T-spin result | 0 lines | 1 line | 2 lines | 3 lines |
+|---|---:|---:|---:|---:|
+| Mini T-spin | 100 | 200 | 400 | 0 |
+| Full T-spin | 400 | 800 | 1200 | 1600 |
+
+For JLSTZ pieces, the game reports a piece spin when the piece is rotated into a position where all four movement directions are blocked. T pieces use a corner-based T-spin check:
+
+- Three or more occupied corners with the front-facing corners filled qualifies as a T-spin.
+- A qualifying two-corner state can be a T-spin or mini T-spin based on the occupied corners and the rotation kick used.
+
+## Scoring
+
+- Soft drop: 1 point per row
+- Hard drop: 2 points per row
+- Line and spin clears: base clear points multiplied by the current level
+- Back-to-back: 50% of the base clear points is added at the back-to-back level
+- Combo: a consecutive line-clear chain adds `base clear points * combo count * level`
+- All clear: additional points are awarded when the board is completely empty
+
+All-clear bonus values are:
+
+| Cleared in one lock | Bonus |
+|---|---:|
+| 1 line | 800 |
+| 2 lines | 1200 |
+| 3 lines | 1800 |
+| 4 lines | 2000 |
+
+These bonuses are multiplied by the current level.
+
+### Back-to-Backs
+
+Tetrises, T-spins, and all clears are back-to-back eligible. Consecutive eligible clears continue the chain and receive the back-to-back bonus. A non-eligible line clear resets the chain.
+
+### Combos
+
+The first line clear starts a combo state. Each subsequent consecutive line clear increases the combo count. The counter resets when a piece locks without clearing a line.
+
+## Levels and Gravity
+
+Endless and Blitz modes increase the level by 1 every 10 cleared lines. 40 Lines, 20G, and 20 TSD keep the level at 1.
+
+Gravity begins at 60 frames per row. The frame count decreases through levels 1–15 as follows:
+
+`60, 48, 38, 30, 24, 19, 15, 12, 9, 7, 5, 4, 3, 2, 1`
+
+In 20G mode, pieces fall all the way down immediately.
+
+## Game Modes
+
+### 40 Lines
+
+- Goal: clear 40 lines as quickly as possible.
+- The Lines panel shows the remaining line count.
+- Finishing before the lines reach zero displays **Finish**.
+
+### Blitz
+
+- Goal: score as many points as possible.
+- The game lasts 2 minutes.
+- Levels advance every 10 cleared lines.
+- The timer displays the remaining time, rounded upward.
+- **Time Up** ends the run.
+
+### 20G
+
+- Goal: clear 20 lines.
+- Gravity is forced to maximum; pieces drop instantly.
+- Clearing 20 lines displays **Finish**.
+
+### 20 TSD
+
+- Goal: clear 20 lines exclusively with T-spin Doubles.
+- The Lines panel shows remaining TSD lines.
+- A clear must be exactly two lines and must be detected as a T-spin.
+- Any different clear ends the run with **Game Over**.
+- Completing 20 lines displays **Finish**.
+
+### Endless
+
+- Goal: play indefinitely and build the highest score.
+- Levels advance every 10 cleared lines.
+- The timer shows elapsed play time.
+- The run ends on a top-out or lock-out.
+
+## Start and End Flow
+
+- Choose a mode with the selector in the right panel.
+- Press **Start** to begin a 3-second countdown.
+- On completion or game-over, the overlay shows **Finish**, **Time Up**, or **Game Over**.
+- Press **Restart** to play again with the selected mode.
+
+Action text fades out after 3 seconds and can include:
+
+- Single, Double, Triple, or Tetris
+- T-spin or piece-spin names
+- Combo count
+- Back-to-back chain count
+- All Clear
+- Debug score points
+
+## Development and Test Configuration
+
+The source includes two flags near the top of `scripts.js`:
+
+- `testing = true` starts with a custom test board and puts an O piece at the start of the first bag.
+- `DEBUGGING = true` displays awarded clear points in the action text.
+
+Set `testing` to `false` for an ordinary empty starting board, or set `DEBUGGING` to `false` to hide debug score text.
