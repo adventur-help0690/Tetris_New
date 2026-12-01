@@ -2,8 +2,12 @@
 // 8. INPUT & HANDLING
 // =================================================================================
 
+let heldSoftDropKeys = [];
+
 function setActiveDirection() {
-    const nextDirection = heldDirections.length ? heldDirections[heldDirections.length - 1] : 0;
+    const nextDirection = heldDirections.length
+        ? heldDirections[heldDirections.length - 1].direction
+        : 0;
     if (nextDirection !== activeDirection) {
         activeDirection = nextDirection;
         dasElapsed = 0;
@@ -15,52 +19,56 @@ function setActiveDirection() {
 function updateHorizontalHandling() {
     if (!activeDirection) return;
     dasElapsed++;
-    if (dasElapsed < DAS_FRAMES) return;
+    if (dasElapsed < gamePreferences.handling.das) return;
     arrElapsed++;
-    while (arrElapsed + 1e-8 >= ARR_FRAMES) {
+    while (arrElapsed + 1e-8 >= gamePreferences.handling.arr) {
         moveHorizontal(activeDirection);
-        arrElapsed -= ARR_FRAMES;
+        arrElapsed -= gamePreferences.handling.arr;
     }
 }
 
 function handleKeyDown(event) {
-    const key = event.key.toLowerCase();
-    const direction = key === "arrowleft" ? -1 :
-        key === "arrowright" ? 1 : 0;
-    if (direction || ["arrowdown", "arrowup", " ", "a", "x", "z", "c", "shift"].includes(key)) {
+    if (capturePreferenceKey(event)) return;
+    if (document.getElementById("settingsDialog").open) return;
+
+    const code = event.code;
+    const direction = isPreferenceKeyBound("left", code) ? -1 :
+        isPreferenceKeyBound("right", code) ? 1 : 0;
+    const isSoftDrop = isPreferenceKeyBound("softDrop", code);
+    const isRotateCW = isPreferenceKeyBound("rotateCW", code);
+    const isRotate180 = isPreferenceKeyBound("rotate180", code);
+    const isRotateCCW = isPreferenceKeyBound("rotateCCW", code);
+    const isHardDrop = isPreferenceKeyBound("hardDrop", code);
+    const isHold = isPreferenceKeyBound("hold", code);
+    if (direction || isSoftDrop || isRotateCW || isRotate180 || isRotateCCW || isHardDrop || isHold) {
         event.preventDefault();
     }
     if (!running || event.repeat) return;
 
     if (direction) {
-        heldDirections = heldDirections.filter(value => value !== direction);
-        heldDirections.push(direction);
+        heldDirections = heldDirections.filter(value => value.code !== code);
+        heldDirections.push({ code, direction });
         setActiveDirection();
-    } else if (key === "arrowdown") {
-        softDrop = true;
-    } else if (key === "arrowup" || key === "x") {
-        rotatePiece(1);
-    } else if (key === "a") {
-        rotatePiece(2);
-    } else if (key === "z") {
-        rotatePiece(-1);
-    } else if (key === " ") {
-        hardDrop();
-    } else if (key === "c" || key === "shift") {
-        holdCurrentPiece();
     }
+    if (isSoftDrop && !heldSoftDropKeys.includes(code)) {
+        heldSoftDropKeys.push(code);
+        softDrop = true;
+    }
+    if (isRotateCW) rotatePiece(1);
+    if (isRotate180) rotatePiece(2);
+    if (isRotateCCW) rotatePiece(-1);
+    if (isHardDrop) hardDrop();
+    if (isHold) holdCurrentPiece();
 }
 
 function handleKeyUp(event) {
-    const key = event.key.toLowerCase();
-    if (key === "arrowdown") softDrop = false;
-    if (key === "arrowleft") {
-        heldDirections = heldDirections.filter(value => value !== -1);
+    const code = event.code;
+    const hasHeldDirection = heldDirections.some(value => value.code === code);
+    if (hasHeldDirection) {
+        heldDirections = heldDirections.filter(value => value.code !== code);
         setActiveDirection();
     }
-    if (key === "arrowright") {
-        heldDirections = heldDirections.filter(value => value !== 1);
-        setActiveDirection();
-    }
+    heldSoftDropKeys = heldSoftDropKeys.filter(value => value !== code);
+    softDrop = heldSoftDropKeys.length > 0;
 }
 

@@ -11,7 +11,7 @@ function updateFrame() {
         gravityAccumulator = 0;
     } else {
         const gravityFrames = GRAVITY_FRAMES[Math.min(level - 1, GRAVITY_FRAMES.length - 1)];
-        gravityAccumulator += (softDrop ? SDF_MULTIPLIER : 1) / gravityFrames;
+        gravityAccumulator += (softDrop ? gamePreferences.handling.softDropMultiplier : 1) / gravityFrames;
         while (gravityAccumulator >= 1) {
             if (moveDown(softDrop)) {
                 gravityAccumulator -= 1;
@@ -147,11 +147,13 @@ window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
 window.addEventListener("blur", () => {
     softDrop = false;
+    heldSoftDropKeys = [];
     heldDirections = [];
     activeDirection = 0;
 });
 
 board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+initializePreferences();
 handleGameModeSelection();
 renderBoard();
 renderHold();

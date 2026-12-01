@@ -52,6 +52,58 @@
         </aside>
     </main>
 
+    <button id="settingsButton" class="settings-button" type="button" aria-label="Settings" title="Settings">⚙️</button>
+
+    <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+        <div class="settings-header">
+            <h2 id="settingsTitle">Settings</h2>
+            <button id="closeSettingsButton" type="button" aria-label="Close settings">×</button>
+        </div>
+        <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+            <button type="button" role="tab" id="handlingTab" aria-selected="true" aria-controls="handlingPanel">Handling</button>
+            <button type="button" role="tab" id="keybindingsTab" aria-selected="false" aria-controls="keybindingsPanel">Keybindings</button>
+            <button type="button" role="tab" id="appearanceTab" aria-selected="false" aria-controls="appearancePanel">Appearance</button>
+        </div>
+        <section id="handlingPanel" class="settings-panel" role="tabpanel" aria-labelledby="handlingTab">
+            <label class="setting-number" for="dasInput">
+                <span>DAS delay <small>frames</small></span>
+                <input id="dasInput" type="number" min="0" max="60" step="1">
+            </label>
+            <label class="setting-number" for="arrInput">
+                <span>ARR <small>frames</small></span>
+                <input id="arrInput" type="number" min="0.1" max="10" step="0.1">
+            </label>
+            <label class="setting-number" for="softDropInput">
+                <span>Soft-drop speed <small>multiplier</small></span>
+                <input id="softDropInput" type="number" min="1" max="100" step="1">
+            </label>
+        </section>
+        <section id="keybindingsPanel" class="settings-panel" role="tabpanel" aria-labelledby="keybindingsTab" hidden>
+            <div id="keybindingsList" class="keybindings-list"></div>
+        </section>
+        <section id="appearancePanel" class="settings-panel" role="tabpanel" aria-labelledby="appearanceTab" hidden>
+            <label class="setting-number" for="spriteSheetSelect">
+                <span>Sprite sheet direction</span>
+                <select id="spriteSheetSelect">
+                    <option value="horizontal">Horizontal</option>
+                    <option value="vertical">Vertical</option>
+                </select>
+            </label>
+            <p class="settings-help">Upload one image containing the eight equal-sized square sprites in order: Z, L, O, S, I, J, T, Garbage. Sprite size and spacing are detected automatically.</p>
+            <div class="asset-input">
+                <span>Piece sprite sheet</span>
+                <input id="spriteSheetInput" type="file" accept="image/*" aria-label="Piece sprite sheet">
+                <button type="button" data-reset-asset="spriteSheet">Use default</button>
+            </div>
+            <div class="asset-input">
+                <span>Background</span>
+                <input id="backgroundImageInput" type="file" accept="image/*" aria-label="Background image">
+                <button type="button" data-reset-asset="background">Use default</button>
+            </div>
+        </section>
+        <p id="settingsStatus" class="settings-status" role="status" aria-live="polite"></p>
+    </dialog>
+
     <script src="scripts/MAIN.js"></script>
 </body>
 

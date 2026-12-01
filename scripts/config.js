@@ -14,7 +14,7 @@ const PREVIEW_COUNT = 5;
 // Handlings
 const ARR_FRAMES = 0.6;
 const DAS_FRAMES = 8;
-const SDF_MULTIPLIER = 40;
+const SDF_MULTIPLIER = 50;
 
 const BLITZ_DURATION_MS = 120000;
 const DECAY_DURATION_MS = 3000; // For fading effects of action text and perfect clear text.
@@ -118,15 +118,15 @@ let testBoard = [
     "0000000000",
     "0000000000",
     "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "1001111111",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1111111110",
+    "1100111111",
     "1001111111"
 ];
 // testBoard = Array(20).fill("0000000000"); // Empty board
-const testBag = ["O"] // Append at the start of the bag. After that follow the same 7-bag rule.
+const testBag = ["I", "S"] // Append at the start of the bag. After that follow the same 7-bag rule.
 const DEBUGGING = true; // Set to true to show debugging information in the action text. Set to false to hide it.
 
 

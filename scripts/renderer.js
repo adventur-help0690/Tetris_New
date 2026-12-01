@@ -3,17 +3,31 @@
 // =================================================================================
 
 function drawCell(context, x, y, type, size) {
-    context.fillStyle = COLORS[type];
-    context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-    context.fillStyle = "#ffffff30";
-    context.fillRect(x * size + 2, y * size + 2, size - 4, Math.max(2, size * 0.12));
+    const sprite = getPieceSprite(type);
+    if (sprite) {
+        context.drawImage(
+            sprite.image,
+            sprite.sourceX,
+            sprite.sourceY,
+            sprite.sourceWidth,
+            sprite.sourceHeight,
+            x * size,
+            y * size,
+            size,
+            size
+        );
+    } else {
+        context.fillStyle = COLORS[type];
+        context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+        context.fillStyle = "#ffffff30";
+        context.fillRect(x * size + 2, y * size + 2, size - 4, Math.max(2, size * 0.12));
+    }
 }
 
 function renderBoard() {
     boardContext.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
     boardContext.fillStyle = "#080a0f";
     boardContext.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
-
     for (let y = HIDDEN_ROWS; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
             const type = board[y][x];
@@ -40,7 +54,7 @@ function renderBoard() {
     }
 }
 
-function drawPreview(context, canvas, type, color = COLORS[type]) {
+function drawPreview(context, canvas, type, color = COLORS[type], useSprite = true) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (!type) return;
     const cells = PIECES[type];
@@ -52,13 +66,28 @@ function drawPreview(context, canvas, type, color = COLORS[type]) {
     const offsetX = (canvas.width - (maxX - minX + 1) * size) / 2;
     const offsetY = (canvas.height - (maxY - minY + 1) * size) / 2;
     for (const [x, y] of cells) {
-        context.fillStyle = color;
-        context.fillRect(offsetX + (x - minX) * size + 1, offsetY + (y - minY) * size + 1, size - 2, size - 2);
+        const sprite = useSprite && getPieceSprite(type);
+        if (sprite) {
+            context.drawImage(
+                sprite.image,
+                sprite.sourceX,
+                sprite.sourceY,
+                sprite.sourceWidth,
+                sprite.sourceHeight,
+                offsetX + (x - minX) * size,
+                offsetY + (y - minY) * size,
+                size,
+                size
+            );
+        } else {
+            context.fillStyle = color;
+            context.fillRect(offsetX + (x - minX) * size + 1, offsetY + (y - minY) * size + 1, size - 2, size - 2);
+        }
     }
 }
 
 function renderHold() {
-    drawPreview(holdContext, holdCanvas, heldPiece, canHold ? COLORS[heldPiece] : COLORS.G);
+    drawPreview(holdContext, holdCanvas, heldPiece, canHold ? COLORS[heldPiece] : COLORS.G, canHold);
 }
 
 function renderNext() {

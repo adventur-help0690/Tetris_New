@@ -1,3 +1,8 @@
+// NOTES:
+// This file has been splitted into multiple files in scripts/ for better organization at v0.3.2. And might no longer be used in future versions of the game.
+// However, this file will still stay here for the sake of backward compatibility with older versions of the game.
+
+
 // =================================================================================
 // 1. CONFIGURATION
 // =================================================================================

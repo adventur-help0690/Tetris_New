@@ -1,4 +1,4 @@
-# Modern Tetris - HTML (v0.3.1)
+# Modern Tetris - HTML (v0.3.3)
 
 A browser-based modern Tetris game built with HTML canvas and vanilla JavaScript.
 
@@ -13,6 +13,7 @@ A browser-based modern Tetris game built with HTML canvas and vanilla JavaScript
 - 180-degree rotation support
 - 500 ms lock delay with up to 15 successful lock resets
 - DAS, ARR, and soft-drop handling
+- Configurable handling, multiple keybindings per action, and custom sprite-sheet/background images
 - T-spin and other piece-spin detection
 - Back-to-back chains, combos, all clears, and animated action feedback
 - Five game modes
@@ -41,6 +42,8 @@ Then visit `http://localhost:8000/main.html`.
 | Hold piece | C or Shift |
 
 Movement uses an 8-frame DAS delay and a 0.6-frame ARR. Holding a key keeps moving after the DAS delay. Soft drop moves pieces downward faster and awards 1 point per dropped row. Hard drop awards 2 points per dropped row.
+
+Open **Settings** to adjust DAS, ARR, and soft-drop speed, or to add and remove any number of keybindings for each action. The Appearance tab accepts one sprite sheet and lets you choose whether its eight equal-sized square sprites are arranged horizontally or vertically. Sprites are expected in Z, L, O, S, I, J, T, and garbage order; sprite size and spacing are detected automatically. You can also choose a background image; **Use default** restores the original colors and plain background. Settings are saved in browser storage.
 
 ## Hold and Piece Queue
 

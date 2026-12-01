@@ -27,6 +27,10 @@ body {
 .panel {
     width: 120px;
     min-height: 120px;
+    padding: 8px;
+    border: 1px solid #303744;
+    background: #080a0fee;
+    box-shadow: 0 8px 24px #0008;
 }
 
 .panel h2 {
@@ -53,7 +57,7 @@ body {
 }
 
 .action-text {
-    width: 120px;
+    width: 100%;
     margin-top: 12px;
     text-align: right;
     pointer-events: none;
@@ -73,6 +77,7 @@ body {
 #lineAction {
     color: #ffffff;
     /* White */
+    font-size: 30px;
 }
 
 #spinAction {
@@ -81,11 +86,11 @@ body {
 }
 
 #combo {
-    color: #f472b6;
+    color: #ffffff;
 }
 
 #b2bCounter {
-    color: #60a5fa;
+    color: #60d9fa;
 }
 
 #perfectClear {
@@ -248,4 +253,193 @@ body {
     color: white;
     font: inherit;
     cursor: pointer;
+}
+
+.settings-button {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 5;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid #303744;
+    border-radius: 50%;
+    background: #202633;
+    color: #f5f7ff;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.settings-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-height: 90vh;
+    padding: 20px;
+    overflow: auto;
+    border: 1px solid #4b5568;
+    border-radius: 8px;
+    background: #161b24;
+    color: #f5f7ff;
+    box-shadow: 0 16px 48px #000b;
+}
+
+.settings-dialog::backdrop {
+    background: #000a;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.settings-header h2 {
+    margin: 0;
+}
+
+.settings-header button,
+.settings-tabs button,
+.keybinding-row button,
+.asset-input button {
+    border: 1px solid #4b5568;
+    border-radius: 4px;
+    padding: 6px 10px;
+    background: #202633;
+    color: #f5f7ff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.settings-header button {
+    font-size: 20px;
+}
+
+.settings-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0;
+    border-bottom: 1px solid #303744;
+    padding-bottom: 8px;
+}
+
+.settings-tabs button[aria-selected="true"] {
+    border-color: #8b9bb8;
+    background: #303b4e;
+}
+
+.settings-panel {
+    display: grid;
+    gap: 12px;
+}
+
+.settings-panel[hidden] {
+    display: none;
+}
+
+.setting-number {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.setting-number>span {
+    grid-column: 1;
+}
+
+.setting-number small,
+.settings-help {
+    color: #adb5c3;
+}
+
+.setting-number input,
+.setting-number select {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100px;
+    padding: 5px;
+    border: 1px solid #303744;
+    background: #080a0f;
+    color: #f5f7ff;
+    font: inherit;
+}
+
+.setting-number select {
+    width: 220px;
+    max-width: 45vw;
+}
+
+.settings-help {
+    margin: 0;
+}
+
+.keybindings-list,
+.asset-inputs {
+    display: grid;
+    gap: 8px;
+}
+
+.keybinding-row,
+.asset-input {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #303744;
+    background: #10131a;
+}
+
+.keybinding-row>span:first-child,
+.asset-input>span {
+    min-width: 100px;
+    font-weight: bold;
+}
+
+.keybinding-keys {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.keybinding-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 4px;
+    padding: 3px 6px;
+    background: #303b4e;
+    font-size: 13px;
+}
+
+.keybinding-chip button {
+    border: 0;
+    padding: 0 2px;
+    background: transparent;
+}
+
+.keybinding-row button,
+.asset-input button {
+    padding: 5px 8px;
+    font-size: 13px;
+}
+
+.asset-input {
+    flex-wrap: wrap;
+    background: #080a0fee;
+}
+
+.asset-input input[type="file"] {
+    flex: 1;
+    min-width: 150px;
+    color: #adb5c3;
+}
+
+.settings-status {
+    min-height: 1.2em;
+    margin: 12px 0 0;
+    color: #fbbf24;
 }

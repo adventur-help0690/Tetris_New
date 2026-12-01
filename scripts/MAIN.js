@@ -2,6 +2,7 @@ const scriptsBaseUrl = new URL(".", document.currentScript.src);
 const scriptFiles = [
     "config.js",
     "settings.js",
+    "preferences.js",
     "pieces.js",
     "movement.js",
     "board.js",
