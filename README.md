@@ -1,4 +1,4 @@
-# Modern Tetris - HTML (v0.3.3)
+# Modern Tetris - HTML (v0.4)
 
 A browser-based modern Tetris game built with HTML canvas and vanilla JavaScript.
 
@@ -120,6 +120,22 @@ Tetrises, T-spins, and all clears are back-to-back eligible. Consecutive eligibl
 ### Combos
 
 The first line clear starts a combo state. Each subsequent consecutive line clear increases the combo count. The counter resets when a piece locks without clearing a line.
+
+### Line Sending
+
+Line sends use the following base values:
+
+| Clear | Lines sent |
+|---|---:|
+| Single | 0 |
+| Double | 1 |
+| Triple | 2 |
+| Tetris | 4 |
+| T-spin Single / Double / Triple | 2 / 4 / 6 |
+| Mini T-spin Single / Double | 0 / 1 |
+| All clear | +10 |
+
+Combo bonuses are +0 at combo 0, +1 at combos 1–2, +2 at 3–4, +3 at 5–6, +4 at 7–8, and +5 from combo 9 onward. Back-to-back chains add `floor(sqrt(chain count)) - 1` lines, with a minimum bonus of zero. Thus, the bonus is +1 at x4–x8, +2 at x9–x15, +3 at x16–x24, and continues increasing at square-number thresholds. Clears that send zero lines do not display a number. Sent-line totals accumulate for the margin period, which resets on every line clear; the number counts up smoothly near the cleared piece and scales up to a maximum size. The total is visual feedback only; it is not sent to another player.
 
 ## Levels and Gravity
 

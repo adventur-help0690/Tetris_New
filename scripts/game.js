@@ -31,25 +31,26 @@ function updateFrame() {
 }
 
 function gameLoop(timestamp) {
-    if (!running) return;
+    if (!running && lineSendPopups.length === 0 && lineSendMarginRemaining === 0) return;
     if (!previousTime) previousTime = timestamp;
     const elapsed = Math.max(timestamp - previousTime, 0);
     previousTime = timestamp;
     frameAccumulator += Math.min(elapsed, 250);
+    updateLineSending(elapsed);
 
-    const modeOutcome = handleGameMode({ type: "timerTick", elapsed });
-    if (modeOutcome) {
-        endGame(modeOutcome);
-        render();
-        return;
-    }
-
-    while (frameAccumulator >= FRAME_MS && running) {
-        updateFrame();
-        frameAccumulator -= FRAME_MS;
+    if (running) {
+        const modeOutcome = handleGameMode({ type: "timerTick", elapsed });
+        if (modeOutcome) {
+            endGame(modeOutcome);
+        } else {
+            while (frameAccumulator >= FRAME_MS && running) {
+                updateFrame();
+                frameAccumulator -= FRAME_MS;
+            }
+        }
     }
     render();
-    if (running) requestAnimationFrame(gameLoop);
+    if (running || lineSendPopups.length > 0 || lineSendMarginRemaining > 0) requestAnimationFrame(gameLoop);
 }
 
 // =================================================================================
@@ -91,6 +92,9 @@ function beginGame() {
     canHold = true;
     score = 0;
     lines = 0;
+    lineSendCount = 0;
+    lineSendMarginRemaining = 0;
+    lineSendPopups = [];
     remainingLines = 40;
     remainingTSD = 20;
     remainingTimeMs = BLITZ_DURATION_MS;

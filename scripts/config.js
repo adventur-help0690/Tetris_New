@@ -18,6 +18,11 @@ const SDF_MULTIPLIER = 50;
 
 const BLITZ_DURATION_MS = 120000;
 const DECAY_DURATION_MS = 3000; // For fading effects of action text and perfect clear text.
+const LINE_SEND_MARGIN_MS = 3000;
+const LINE_SEND_COUNT_UP_MS = 500;
+const LINE_SEND_MIN_FONT_SIZE = 20;
+const LINE_SEND_FONT_PER_LINE = 5;
+const LINE_SEND_MAX_FONT_SIZE = 48;
 const COUNTDOWN_SECONDS = 3;
 
 const gameModes = {
@@ -104,29 +109,29 @@ const ROTATION_180_KICKS = {
 
 const testing = false; // Set to true to test SRS rotations with a custom board and bag. Set to false for normal gameplay.
 let testBoard = [
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "0000000000",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1111111110",
-    "1100111111",
-    "1001111111"
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111",
+    "1110000111"
 ];
 // testBoard = Array(20).fill("0000000000"); // Empty board
-const testBag = ["I", "S"] // Append at the start of the bag. After that follow the same 7-bag rule.
+const testBag = ["I", "I", "I", "I", "I", "I", "I", "I", "I", "I", "I", "I", "I", "I", "I"] // Append at the start of the bag. After that follow the same 7-bag rule.
 const DEBUGGING = true; // Set to true to show debugging information in the action text. Set to false to hide it.
 
 

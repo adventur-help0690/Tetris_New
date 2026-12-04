@@ -37,20 +37,47 @@ function renderBoard() {
         }
     }
 
-    if (!currentPiece) return;
-    let ghostY = currentPiece.y;
-    while (!collides(currentPiece, 0, ghostY - currentPiece.y + 1)) ghostY++;
+    if (currentPiece) {
+        let ghostY = currentPiece.y;
+        while (!collides(currentPiece, 0, ghostY - currentPiece.y + 1)) ghostY++;
 
-    boardContext.globalAlpha = 0.22;
-    for (const [x, y] of pieceCells(currentPiece)) {
-        const visibleY = ghostY + y - HIDDEN_ROWS;
-        if (visibleY >= 0) drawCell(boardContext, currentPiece.x + x, visibleY, currentPiece.type, CELL_SIZE);
+        boardContext.globalAlpha = 0.22;
+        for (const [x, y] of pieceCells(currentPiece)) {
+            const visibleY = ghostY + y - HIDDEN_ROWS;
+            if (visibleY >= 0) drawCell(boardContext, currentPiece.x + x, visibleY, currentPiece.type, CELL_SIZE);
+        }
+        boardContext.globalAlpha = 1;
+
+        for (const [x, y] of pieceCells(currentPiece)) {
+            const visibleY = currentPiece.y + y - HIDDEN_ROWS;
+            if (visibleY >= 0) drawCell(boardContext, currentPiece.x + x, visibleY, currentPiece.type, CELL_SIZE);
+        }
     }
-    boardContext.globalAlpha = 1;
 
-    for (const [x, y] of pieceCells(currentPiece)) {
-        const visibleY = currentPiece.y + y - HIDDEN_ROWS;
-        if (visibleY >= 0) drawCell(boardContext, currentPiece.x + x, visibleY, currentPiece.type, CELL_SIZE);
+    for (const popup of lineSendPopups) {
+        const progress = popup.age / LINE_SEND_MARGIN_MS;
+        const countProgress = Math.min(1, popup.age / LINE_SEND_COUNT_UP_MS);
+        const displayedCount = Math.max(
+            1,
+            Math.floor(popup.previousCount + (popup.count - popup.previousCount) * countProgress)
+        );
+        const fontSize = Math.min(
+            LINE_SEND_MIN_FONT_SIZE + popup.count * LINE_SEND_FONT_PER_LINE,
+            LINE_SEND_MAX_FONT_SIZE
+        );
+        boardContext.save();
+        boardContext.globalAlpha = 1 - progress;
+        boardContext.font = `bold ${fontSize}px Arial, Helvetica, sans-serif`;
+        boardContext.textAlign = "center";
+        boardContext.textBaseline = "middle";
+        boardContext.lineWidth = 3;
+        boardContext.strokeStyle = "#080a0f";
+        boardContext.fillStyle = "#ffffff";
+        boardContext.shadowColor = "#000000";
+        boardContext.shadowBlur = 6;
+        boardContext.strokeText(String(displayedCount), popup.x, popup.y - progress * 18);
+        boardContext.fillText(String(displayedCount), popup.x, popup.y - progress * 18);
+        boardContext.restore();
     }
 }
 

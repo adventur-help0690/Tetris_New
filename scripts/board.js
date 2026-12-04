@@ -29,6 +29,7 @@ function lockPiece() {
     }
 
     const result = clearLines(spin, isTSpin);
+    if (result.cleared > 0) recordLineSend(result.sentLines, cells);
     showActionText(result.cleared, spin, result.points, result.allClear, currentPiece.type);
     const modeOutcome = handleGameMode({ type: "lineClear", cleared: result.cleared, spin });
     if (modeOutcome) {

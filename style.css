@@ -14,6 +14,8 @@ body {
     place-items: center;
     overflow: hidden;
     background: #10131a;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
     color: #f5f7ff;
 }
 
@@ -46,6 +48,7 @@ body {
     width: 300px;
     height: 600px;
     border: 2px solid #4b5568;
+    border-top: none;
     background: #080a0f;
     box-shadow: 0 12px 36px #0008;
 }

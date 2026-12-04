@@ -38,6 +38,8 @@ function clearLines(spin = null, isTSpin = false) {
         hasPreviousLineClear = false;
     }
 
+    const sentLines = getLineSendAmount(cleared, spin, b2bEligible, allClear);
+
     lineClearPoints = baseClearPoints * level;
     if (b2bEligible) lineClearPoints += baseClearPoints * 0.5 * level;
     if (cleared > 0) lineClearPoints += baseClearPoints * comboCount * level;
@@ -60,7 +62,50 @@ function clearLines(spin = null, isTSpin = false) {
     } else if (isTSpin) {
         updateStats();
     }
-    return { cleared, points: lineClearPoints, allClear };
+    return { cleared, points: lineClearPoints, allClear, sentLines };
+}
+
+function getLineSendAmount(cleared, spin, b2bEligible, allClear) {
+    const baseSend = spin === "T-spin"
+        ? [0, 2, 4, 6][cleared] || 0
+        : spin === "Mini T-spin"
+            ? [0, 0, 1][cleared] || 0
+            : [0, 0, 1, 2, 4][cleared] || 0;
+    const comboBonus = cleared > 0 ? Math.min(5, Math.ceil(comboCount / 2)) : 0;
+    const b2bBonus = b2bEligible
+        ? Math.max(0, Math.floor(Math.sqrt(b2bCount)) - 1)
+        : 0;
+    const allClearBonus = allClear ? 10 : 0;
+    return baseSend + comboBonus + b2bBonus + allClearBonus;
+}
+
+function recordLineSend(sentLines, cells) {
+    lineSendMarginRemaining = LINE_SEND_MARGIN_MS;
+    if (sentLines === 0) return;
+
+    const previousCount = lineSendCount;
+    lineSendCount += sentLines;
+    const visibleCells = cells.filter(({ y }) => y >= HIDDEN_ROWS);
+    const positionCells = visibleCells.length > 0 ? visibleCells : cells;
+    const x = positionCells.reduce((sum, cell) => sum + cell.x + 0.5, 0) / positionCells.length;
+    const y = positionCells.reduce((sum, cell) => sum + cell.y - HIDDEN_ROWS + 0.5, 0) / positionCells.length;
+    lineSendPopups.push({
+        previousCount,
+        count: lineSendCount,
+        x: x * CELL_SIZE,
+        y: Math.max(0.5, Math.min(VISIBLE_ROWS - 0.5, y)) * CELL_SIZE,
+        age: 0
+    });
+}
+
+function updateLineSending(elapsed) {
+    if (lineSendMarginRemaining > 0) {
+        lineSendMarginRemaining = Math.max(0, lineSendMarginRemaining - elapsed);
+        if (lineSendMarginRemaining === 0) lineSendCount = 0;
+    }
+
+    for (const popup of lineSendPopups) popup.age += elapsed;
+    lineSendPopups = lineSendPopups.filter(popup => popup.age < LINE_SEND_MARGIN_MS);
 }
 
 function showActionText(cleared, spin, points = 0, allClear = false, pieceType = null) {
