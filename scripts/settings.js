@@ -18,6 +18,7 @@ const timeElement = document.getElementById("time");
 const levelElement = document.getElementById("level");
 const levelStat = document.getElementById("levelStat");
 const gameModeSelect = document.getElementById("gameMode");
+const gameModeDescription = document.getElementById("gameModeDescription");
 const lineActionElement = document.getElementById("lineAction");
 const spinActionElement = document.getElementById("spinAction");
 const comboActionElement = document.getElementById("combo");
@@ -67,8 +68,8 @@ function updateStats() {
     } else {
         linesElement.textContent = String(lines);
     }
-    const displayedTimeMs = currentGameMode.id === "Blitz" ? remainingTimeMs : elapsedTimeMs;
-    const totalSeconds = currentGameMode.id === "Blitz"
+    const displayedTimeMs = currentGameMode.id === "Bltz" ? remainingTimeMs : elapsedTimeMs;
+    const totalSeconds = currentGameMode.id === "Bltz"
         ? Math.ceil(displayedTimeMs / 1000)
         : Math.floor(displayedTimeMs / 1000);
     const minutes = Math.floor(totalSeconds / 60);
@@ -80,11 +81,11 @@ function updateStats() {
 function handleGameMode(event) {
     if (event.type === "timerTick") {
         elapsedTimeMs += event.elapsed;
-        if (currentGameMode.id === "Blitz") {
+        if (currentGameMode.id === "Bltz") {
             remainingTimeMs = Math.max(0, remainingTimeMs - event.elapsed);
         }
         updateStats();
-        return currentGameMode.id === "Blitz" && remainingTimeMs === 0 ? "Time Up" : null;
+        return currentGameMode.id === "Bltz" && remainingTimeMs === 0 ? "Time Up" : null;
     }
 
     if (event.type !== "lineClear") return null;
@@ -113,7 +114,11 @@ function handleGameMode(event) {
 }
 
 function handleGameModeSelection() {
-    currentGameMode = gameModes[gameModeSelect.value];
+    currentGameMode = Object.values(gameModes).find(mode => mode.id === gameModeSelect.value);
+    if (!currentGameMode) {
+        throw new Error(`Unknown game mode: ${gameModeSelect.value}`);
+    }
+    gameModeDescription.textContent = currentGameMode.description;
     linesLabel.textContent = currentGameMode.id === "40L" ? "Remaining lines" :
         currentGameMode.id === "20TSD" ? "Remaining TSD" :
             "Lines";

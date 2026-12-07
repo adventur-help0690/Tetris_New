@@ -55,7 +55,7 @@ function clearLines(spin = null, isTSpin = false) {
 
     if (cleared > 0) {
         lines += cleared;
-        level = currentGameMode.id === "Endless" || currentGameMode.id === "Blitz"
+        level = currentGameMode.id === "Endls" || currentGameMode.id === "Bltz"
             ? Math.floor(lines / 10) + 1
             : 1;
         updateStats();

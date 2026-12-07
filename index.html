@@ -18,7 +18,7 @@
                 <div id="lineAction"></div>
                 <div id="b2bCounter"></div>
                 <div id="combo"></div>
-                <div id="scoreAction"></div> <!-- Debugging purpose, hide it if debug mode is off -->
+                <!-- <div id="scoreAction"></div> --> <!-- Debugging purpose, hide it if debug mode is off -->
             </div>
         </aside>
 
@@ -43,12 +43,13 @@
             <label class="mode-select" for="gameMode">Mode
                 <select id="gameMode">
                     <option value="40L">40 Lines</option>
-                    <option value="Blitz">Blitz</option>
+                    <option value="Bltz">Blitz</option>
                     <option value="20G">20G</option>
                     <option value="20TSD">20 TSD</option>
-                    <option value="Endless" selected>Endless</option>
+                    <option value="Endls" selected>Endless</option>
                 </select>
             </label>
+            <p id="gameModeDescription" class="mode-description" aria-live="polite"></p>
         </aside>
     </main>
 
@@ -57,12 +58,15 @@
     <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
         <div class="settings-header">
             <h2 id="settingsTitle">Settings</h2>
-            <button id="closeSettingsButton" type="button" aria-label="Close settings">×</button>
+            <button id="closeSettingsButton" type="button" aria-label="Close settings">&times;</button>
         </div>
         <div class="settings-tabs" role="tablist" aria-label="Settings categories">
-            <button type="button" role="tab" id="handlingTab" aria-selected="true" aria-controls="handlingPanel">Handling</button>
-            <button type="button" role="tab" id="keybindingsTab" aria-selected="false" aria-controls="keybindingsPanel">Keybindings</button>
-            <button type="button" role="tab" id="appearanceTab" aria-selected="false" aria-controls="appearancePanel">Appearance</button>
+            <button type="button" role="tab" id="handlingTab" aria-selected="true"
+                aria-controls="handlingPanel">Handling</button>
+            <button type="button" role="tab" id="keybindingsTab" aria-selected="false"
+                aria-controls="keybindingsPanel">Keybindings</button>
+            <button type="button" role="tab" id="appearanceTab" aria-selected="false"
+                aria-controls="appearancePanel">Appearance</button>
         </div>
         <section id="handlingPanel" class="settings-panel" role="tabpanel" aria-labelledby="handlingTab">
             <label class="setting-number" for="dasInput">
@@ -89,7 +93,8 @@
                     <option value="vertical">Vertical</option>
                 </select>
             </label>
-            <p class="settings-help">Upload one image containing the eight equal-sized square sprites in order: Z, L, O, S, I, J, T, Garbage. Sprite size and spacing are detected automatically.</p>
+            <p class="settings-help">Upload one image containing the eight equal-sized square sprites in order: Z, L, O,
+                S, I, J, T, Garbage. Sprite size and spacing are detected automatically.</p>
             <div class="asset-input">
                 <span>Piece sprite sheet</span>
                 <input id="spriteSheetInput" type="file" accept="image/*" aria-label="Piece sprite sheet">

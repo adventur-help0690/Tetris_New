@@ -32,7 +32,7 @@ const gameModes = {
         description: "Clear 40 lines as fast as possible."
     },
     "Blitz": {
-        id: "Blitz",
+        id: "Bltz",
         name: "Blitz",
         description: "Score as many points as possible in 2 minutes."
     },
@@ -47,7 +47,7 @@ const gameModes = {
         description: "Clear 20 lines with T-Spin Doubles only."
     },
     "Endless": {
-        id: "Endless",
+        id: "Endls",
         name: "Endless",
         description: "Play indefinitely and try to achieve the highest score."
     }

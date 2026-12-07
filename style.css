@@ -229,6 +229,13 @@ body {
     font: inherit;
 }
 
+.mode-description {
+    margin: 5px 0 0;
+    color: #adb5c3;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
 .overlay {
     position: absolute;
     inset: 0;
