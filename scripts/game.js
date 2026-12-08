@@ -131,6 +131,10 @@ function beginGame() {
     setPerfectClear(false);
     setActionText(scoreActionElement, "");
     handleGameModeSelection();
+    if (currentGameMode.id === "ZEN" && gamePreferences.zen.garbageLinesEnabled) {
+        addGarbageLines(gamePreferences.zen.garbageLines);
+        zenGarbageTimerAccumulatorMs = 0;
+    }
     if (currentGameMode.id === "CHSE") {
         addGarbageLines(10);
         cheeseEnteredLines = 10;

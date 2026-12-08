@@ -91,8 +91,7 @@ function handleGameMode(event) {
             remainingTimeMs = Math.max(0, remainingTimeMs - event.elapsed);
         }
         if (currentGameMode.id === "ZEN" &&
-            gamePreferences.zen.garbageTimerEnabled &&
-            gamePreferences.zen.garbageLinesEnabled) {
+            gamePreferences.zen.garbageTimerEnabled) {
             zenGarbageTimerAccumulatorMs += event.elapsed;
             const intervalMs = gamePreferences.zen.garbageTimerSeconds * 1000;
             if (zenGarbageTimerAccumulatorMs >= intervalMs) {
