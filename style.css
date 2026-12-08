@@ -5,6 +5,12 @@
 :root {
     color-scheme: dark;
     font-family: Arial, Helvetica, sans-serif;
+    --side-width: clamp(124px, 17vw, 164px);
+    --playfield-height: min(calc(100vh - 128px), 600px);
+    --playfield-width: min(calc(50vh - 64px), calc(100vw - var(--side-width) - var(--side-width) - 48px), 300px);
+    --rail-width: 36px;
+    --frame-blue: #5e5aff;
+    --frame-shadow: #2622a9;
 }
 
 body {
@@ -13,7 +19,7 @@ body {
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: #10131a;
+    background: #000;
     background-repeat: no-repeat;
     background-size: 100% 100%;
     color: #f5f7ff;
@@ -21,20 +27,29 @@ body {
 
 .game {
     display: grid;
-    grid-template-columns: 120px 300px 120px;
+    grid-template-columns: var(--side-width) calc(var(--playfield-width) + var(--rail-width) + 20px) var(--side-width);
     align-items: start;
-    gap: 18px;
+    gap: 0;
 }
 
-.game.has-backfire-queue {
-    grid-template-columns: 120px 30px 300px 120px;
+.left-column {
+    display: flex;
+    width: var(--side-width);
+    height: calc(var(--playfield-height) + 58px);
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 .backfire-queue {
-    position: relative;
-    width: 30px;
-    height: 600px;
-    background: #080a0f;
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 4px;
+    width: var(--rail-width);
+    height: var(--playfield-height);
+    border: 3px solid #3430c5;
+    background: #080717;
+    box-shadow: inset 0 0 8px #8a85ff80, 0 0 5px #706bff;
 }
 
 .backfire-queue[hidden] {
@@ -43,63 +58,138 @@ body {
 
 #backfireQueueCanvas {
     display: block;
-    width: 30px;
-    height: 600px;
+    width: 100%;
+    height: 100%;
 }
 
 .board-column {
-    width: 300px;
+    position: relative;
+    width: calc(var(--playfield-width) + var(--rail-width) + 20px);
+    height: calc(var(--playfield-height) + 58px);
+    border: 4px solid var(--frame-blue);
+    border-top: 0;
+    border-radius: 0 0 20px 20px;
+    background: linear-gradient(135deg, #716cff, #514df0 72%);
+    box-shadow: inset 0 0 0 2px #2825ac, 0 0 10px #514cff80;
+}
+
+.board-column::before {
+    position: absolute;
+    top: 0;
+    left: 4px;
+    width: var(--rail-width);
+    height: var(--playfield-height);
+    border: 3px solid #3430c5;
+    background: #080717;
+    box-shadow: inset 0 0 8px #8a85ff80, 0 0 5px #706bff;
+    content: "";
+}
+
+.game.has-backfire-queue .board-column::before {
+    display: none;
+}
+
+.board-column::after {
+    position: absolute;
+    bottom: 7px;
+    left: calc(var(--rail-width) + 8px);
+    width: var(--playfield-width);
+    height: 36px;
+    border: 3px solid #8a86ff;
+    border-radius: 7px;
+    background: #05050b;
+    box-shadow: inset 0 0 0 2px #2e2aa5;
+    content: "";
+    pointer-events: none;
 }
 
 .panel {
-    width: 120px;
-    min-height: 120px;
-    padding: 8px;
-    border: 1px solid #303744;
-    background: #080a0fee;
-    box-shadow: 0 8px 24px #0008;
+    width: var(--side-width);
+    padding: 10px;
+    border: 3px solid var(--frame-blue);
+    background: linear-gradient(145deg, #6964ff, #514df0 75%);
+    box-shadow: inset 0 0 0 2px #2825ac, 0 0 10px #514cff80;
 }
 
 .panel h2 {
     margin: 0 0 8px;
-    text-align: center;
-    font-size: 16px;
+    color: #fff;
+    text-align: left;
+    font-family: "Arial Narrow", Arial, sans-serif;
+    font-size: clamp(18px, 2.4vw, 28px);
+    font-weight: 900;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 4px;
+    -webkit-text-stroke: 1px #26218f;
+    text-shadow: 2px 3px 0 #3029a8;
+}
+
+.hold-panel {
+    position: relative;
+    overflow: visible;
+    border-radius: 12px 0 0 12px;
+}
+
+.next-panel {
+    display: flex;
+    width: var(--side-width);
+    height: var(--playfield-height);
+    min-height: 0;
+    flex-direction: column;
+    border-radius: 0 12px 12px 0;
+}
+
+.next-panel h2 {
+    text-align: right;
 }
 
 .board-wrap {
-    position: relative;
-    width: 300px;
-    height: 600px;
-    border: 2px solid #4b5568;
-    border-top: none;
-    background: #080a0f;
-    box-shadow: 0 12px 36px #0008;
+    position: absolute;
+    top: 0;
+    left: calc(var(--rail-width) + 8px);
+    width: var(--playfield-width);
+    height: var(--playfield-height);
+    border: 3px solid #3430c5;
+    background: #000;
+    box-shadow: inset 0 0 0 2px #7772ff, 0 0 7px #514cff;
 }
 
 #board {
     display: block;
-    width: 300px;
-    height: 600px;
+    width: 100%;
+    height: 100%;
 }
 
 #garbageHoleIndicator {
-    display: block;
-    width: 300px;
-    height: 30px;
-    margin-top: 6px;
-    background: #080a0f;
-    border: 1px solid #303744;
+    position: absolute;
+    z-index: 1;
+    bottom: 7px;
+    left: calc(var(--rail-width) + 8px);
+    width: var(--playfield-width);
+    height: 36px;
+    aspect-ratio: 10 / 1;
+    margin: 0;
+    border: 3px solid #8a86ff;
+    border-radius: 7px;
+    background: #05050b;
+    box-shadow: inset 0 0 0 2px #2e2aa5;
 }
 
 #garbageHoleIndicator[hidden] {
     display: none;
 }
 
+.board-column.has-garbage-hole-indicator::after {
+    display: none;
+}
+
 .action-text {
-    width: 100%;
-    margin-top: 12px;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 8px;
+    z-index: 3;
+    width: calc(100% - 16px);
+    margin: 0;
     text-align: right;
     pointer-events: none;
     text-shadow: 0 2px 4px #000;
@@ -210,33 +300,49 @@ body {
 
 #hold {
     display: block;
-    width: 96px;
-    height: 96px;
+    width: min(128px, 100%);
+    height: auto;
+    aspect-ratio: 1;
     margin: 0 auto;
-    background: #080a0f;
-    border: 1px solid #303744;
+    background: #000;
+    border: 3px solid #302daf;
+    box-shadow: inset 0 0 0 2px #090820;
 }
 
 #next {
     display: flex;
+    min-height: 0;
+    flex: 1 1 0;
     flex-direction: column;
+    justify-content: space-evenly;
     gap: 4px;
+    overflow: hidden;
+    border: 3px solid #302daf;
+    padding: 8px 0;
+    background: #000;
+    box-shadow: inset 0 0 0 2px #090820;
 }
 
 .preview {
     display: block;
-    width: 96px;
-    height: 72px;
-    margin: 0 auto;
-    background: #080a0f;
-    border: 1px solid #303744;
+    width: min(128px, 100%);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    flex: 0 0 auto;
+    margin: 0;
+    background: transparent;
+    border: 0;
 }
 
 .stats {
-    margin-top: 10px;
-    padding: 8px;
-    background: #080a0f;
-    border: 1px solid #303744;
+    margin-top: 0;
+    padding: 6px 8px;
+    background: #171651;
+    border: 1px solid #302daf;
+}
+
+.game-stats {
+    width: 100%;
 }
 
 .stats div {
@@ -247,29 +353,36 @@ body {
 }
 
 .stats span {
-    color: #adb5c3;
+    color: #d0ceff;
 }
 
 .mode-select {
     display: block;
-    margin-top: 10px;
-    color: #adb5c3;
+    color: #e0dfff;
     font-size: 14px;
+}
+
+.mode-control {
+    width: 100%;
+    padding: 8px;
+    border: 2px solid #302daf;
+    background: #171651;
 }
 
 .mode-select select {
     width: 100%;
+    display: block;
     margin-top: 4px;
     padding: 5px;
-    border: 1px solid #303744;
-    background: #080a0f;
+    border: 2px solid #302daf;
+    background: #100f38;
     color: #f5f7ff;
     font: inherit;
 }
 
 .mode-description {
     margin: 5px 0 0;
-    color: #adb5c3;
+    color: #e0dfff;
     font-size: 11px;
     line-height: 1.35;
 }
@@ -304,10 +417,6 @@ body {
 }
 
 .settings-button {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 5;
     display: grid;
     width: 44px;
     height: 44px;
@@ -318,6 +427,23 @@ body {
     color: #f5f7ff;
     font-size: 24px;
     cursor: pointer;
+}
+
+.viewport-controls {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 5;
+    display: flex;
+    width: min(var(--side-width), calc(100vw - 32px));
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.settings-button {
+    position: static;
+    align-self: flex-end;
 }
 
 .settings-dialog {
@@ -490,4 +616,69 @@ body {
     min-height: 1.2em;
     margin: 12px 0 0;
     color: #fbbf24;
+}
+
+@media (max-width: 760px) {
+    :root {
+        --side-width: clamp(112px, 17vw, 148px);
+        --playfield-width: min(calc(50vh - 64px), calc(100vw - var(--side-width) - var(--side-width) - 48px), 280px);
+    }
+
+    .panel {
+        padding: 8px;
+    }
+}
+
+@media (max-width: 900px) {
+    .next-panel {
+        height: max(220px, calc(var(--playfield-height) - 140px));
+        margin-top: min(140px, calc(var(--playfield-height) - 220px));
+    }
+
+    .preview {
+        width: min(90px, 100%);
+    }
+}
+
+@media (max-width: 560px) {
+    body {
+        place-items: start center;
+        overflow: auto;
+        padding: 48px 8px 16px;
+    }
+
+    :root {
+        --side-width: clamp(88px, 22vw, 120px);
+        --playfield-height: min(calc(100vh - 100px), 480px);
+        --playfield-width: min(calc(50vh - 50px), calc(100vw - var(--side-width) - var(--side-width) - 48px), 240px);
+    }
+
+    .panel h2 {
+        letter-spacing: 2px;
+    }
+
+    .mode-control {
+        padding: 6px;
+    }
+
+    .preview {
+        width: min(64px, 100%);
+    }
+
+    .stats {
+        padding: 4px;
+    }
+
+    .stats div {
+        font-size: 11px;
+    }
+
+    .mode-select,
+    .mode-select select {
+        font-size: 12px;
+    }
+
+    .mode-description {
+        font-size: 10px;
+    }
 }

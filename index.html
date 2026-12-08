@@ -10,24 +10,31 @@
 
 <body>
     <main class="game">
-        <aside class="panel hold-panel">
-            <h2>Hold</h2>
-            <canvas id="hold" width="96" height="96"></canvas>
-            <div class="action-text" id="actionText" aria-live="polite">
-                <div id="spinAction"></div>
-                <div id="lineAction"></div>
-                <div id="b2bCounter"></div>
-                <div id="combo"></div>
-                <!-- <div id="scoreAction"></div> --> <!-- Debugging purpose, hide it if debug mode is off -->
+        <div class="left-column">
+            <aside class="panel hold-panel">
+                <h2>Hold</h2>
+                <canvas id="hold" width="96" height="96"></canvas>
+                <div class="action-text" id="actionText" aria-live="polite">
+                    <div id="spinAction"></div>
+                    <div id="lineAction"></div>
+                    <div id="b2bCounter"></div>
+                    <div id="combo"></div>
+                    <!-- <div id="scoreAction"></div> --> <!-- Debugging purpose, hide it if debug mode is off -->
+                </div>
+            </aside>
+            <div class="stats game-stats">
+                <div><span>Score</span><strong id="score">0</strong></div>
+                <div id="linesStat"><span id="linesLabel">Lines</span><strong id="lines">0</strong></div>
+                <div id="levelStat"><span>Level</span><strong id="level">1</strong></div>
+                <div id="timeStat"><span>Time</span><strong id="time">0:00</strong></div>
             </div>
-        </aside>
-
-        <aside id="backfireQueue" class="backfire-queue" hidden aria-label="Backfire garbage queue">
-            <canvas id="backfireQueueCanvas" width="30" height="600"
-                aria-label="No queued backfire garbage"></canvas>
-        </aside>
+        </div>
 
         <div class="board-column">
+            <aside id="backfireQueue" class="backfire-queue" hidden aria-label="Backfire garbage queue">
+                <canvas id="backfireQueueCanvas" width="30" height="600"
+                    aria-label="No queued backfire garbage"></canvas>
+            </aside>
             <section class="board-wrap">
                 <canvas id="board" width="300" height="600"></canvas>
                 <div id="perfectClear" class="perfect-clear" aria-live="polite"></div>
@@ -43,28 +50,26 @@
         <aside class="panel next-panel">
             <h2>Next</h2>
             <div id="next"></div>
-            <div class="stats">
-                <div><span>Score</span><strong id="score">0</strong></div>
-                <div id="linesStat"><span id="linesLabel">Lines</span><strong id="lines">0</strong></div>
-                <div id="levelStat"><span>Level</span><strong id="level">1</strong></div>
-                <div id="timeStat"><span>Time</span><strong id="time">0:00</strong></div>
-            </div>
-            <label class="mode-select" for="gameMode">Mode
-                <select id="gameMode">
-                    <option value="40L">40 Lines</option>
-                    <option value="Bltz">Blitz</option>
-                    <option value="20G">20G</option>
-                    <option value="20TSD">20 TSD</option>
-                    <option value="CHSE">Cheese Race</option>
-                    <option value="ZEN">Zen</option>
-                    <option value="Endls" selected>Endless</option>
-                </select>
-            </label>
-            <p id="gameModeDescription" class="mode-description" aria-live="polite"></p>
         </aside>
     </main>
 
-    <button id="settingsButton" class="settings-button" type="button" aria-label="Settings" title="Settings">⚙️</button>
+    <aside class="viewport-controls" aria-label="Game controls">
+            <button id="settingsButton" class="settings-button" type="button" aria-label="Settings" title="Settings">⚙️</button>
+            <div class="mode-control">
+                <label class="mode-select" for="gameMode">Mode
+                    <select id="gameMode">
+                        <option value="40L">40 Lines</option>
+                        <option value="Bltz">Blitz</option>
+                        <option value="20G">20G</option>
+                        <option value="20TSD">20 TSD</option>
+                        <option value="CHSE">Cheese Race</option>
+                        <option value="ZEN">Zen</option>
+                        <option value="Endls" selected>Endless</option>
+                    </select>
+                </label>
+                <p id="gameModeDescription" class="mode-description" aria-live="polite"></p>
+            </div>
+    </aside>
 
     <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
         <div class="settings-header">

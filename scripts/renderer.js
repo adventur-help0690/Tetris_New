@@ -94,6 +94,7 @@ function renderGarbageHoleIndicator() {
                 gamePreferences.zen.garbageTimerEnabled ||
                 gamePreferences.zen.backfireEnabled));
     canvas.hidden = !shouldShow;
+    canvas.closest(".board-column").classList.toggle("has-garbage-hole-indicator", shouldShow);
     if (!shouldShow) return;
 
     const hole = getNextGarbageHole();
