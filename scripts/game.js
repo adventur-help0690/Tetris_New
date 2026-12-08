@@ -62,6 +62,9 @@ function gameLoop(timestamp) {
 function startGame() {
     if (running || startCountdownTimer !== null) return;
     if (typeof commitZenPreferences === "function") commitZenPreferences();
+    pendingGarbageHoles = [];
+    alignedGarbageHole = null;
+    renderGarbageHoleIndicator();
 
     let countdown = COUNTDOWN_SECONDS;
     overlayTitle.textContent = String(countdown);

@@ -81,6 +81,27 @@ function renderBoard() {
     }
 }
 
+function renderGarbageHoleIndicator() {
+    const canvas = document.getElementById("garbageHoleIndicator");
+    const context = canvas.getContext("2d");
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#080a0f";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    const shouldShow = currentGameMode.id === "CHSE" ||
+        (currentGameMode.id === "ZEN" &&
+            (gamePreferences.zen.garbageLinesEnabled || gamePreferences.zen.garbageTimerEnabled));
+    canvas.hidden = !shouldShow;
+    if (!shouldShow) return;
+
+    const hole = getNextGarbageHole();
+    for (let x = 0; x < COLS; x++) {
+        if (x !== hole) drawCell(context, x, 0, "G", CELL_SIZE);
+        context.strokeStyle = "#ffffff22";
+        context.strokeRect(x * CELL_SIZE, 0, CELL_SIZE, CELL_SIZE);
+    }
+}
+
 function drawPreview(context, canvas, type, color = COLORS[type], useSprite = true) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (!type) return;
@@ -131,4 +152,5 @@ function renderNext() {
 
 function render() {
     renderBoard();
+    renderGarbageHoleIndicator();
 }

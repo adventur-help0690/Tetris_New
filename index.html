@@ -22,14 +22,18 @@
             </div>
         </aside>
 
-        <section class="board-wrap">
-            <canvas id="board" width="300" height="600"></canvas>
-            <div id="perfectClear" class="perfect-clear" aria-live="polite"></div>
-            <div id="overlay" class="overlay">
-                <div id="overlayTitle">Tetris</div>
-                <button id="startButton" type="button">Start</button>
-            </div>
-        </section>
+        <div class="board-column">
+            <section class="board-wrap">
+                <canvas id="board" width="300" height="600"></canvas>
+                <div id="perfectClear" class="perfect-clear" aria-live="polite"></div>
+                <div id="overlay" class="overlay">
+                    <div id="overlayTitle">Tetris</div>
+                    <button id="startButton" type="button">Start</button>
+                </div>
+            </section>
+            <canvas id="garbageHoleIndicator" width="300" height="30" hidden
+                aria-label="Next garbage hole indicator" title="Next garbage hole"></canvas>
+        </div>
 
         <aside class="panel next-panel">
             <h2>Next</h2>

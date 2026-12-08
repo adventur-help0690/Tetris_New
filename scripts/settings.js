@@ -46,6 +46,8 @@ let cheeseEnteredLines = 0;
 let cheeseClearedLines = 0;
 let cheeseRefillPending = false;
 let zenGarbageTimerAccumulatorMs = 0;
+let pendingGarbageHoles = [];
+let alignedGarbageHole = null;
 let level = 1;
 let comboCount = 0;
 let hasPreviousLineClear = false;
@@ -161,5 +163,6 @@ function handleGameModeSelection() {
             "Lines";
     levelStat.hidden = ["40L", "20G", "20TSD", "CHSE", "ZEN"].includes(currentGameMode.id);
     updateStats();
+    renderGarbageHoleIndicator();
 }
 

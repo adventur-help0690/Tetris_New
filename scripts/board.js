@@ -90,6 +90,20 @@ function getGarbageMessiness() {
     return GARBAGE_MESSINESS;
 }
 
+function getNextGarbageHole() {
+    if (alignedGarbageHole === null) {
+        alignedGarbageHole = Math.floor(Math.random() * COLS);
+    }
+    if (pendingGarbageHoles.length === 0) {
+        const messiness = Math.max(0, Math.min(100, getGarbageMessiness()));
+        const hole = Math.random() * 100 < messiness
+            ? Math.floor(Math.random() * COLS)
+            : alignedGarbageHole;
+        pendingGarbageHoles.push(hole);
+    }
+    return pendingGarbageHoles[0];
+}
+
 function countGarbageLinesInFullRows() {
     return board.filter(row =>
         row.every(cell => cell !== null) && row.includes("G")
@@ -104,14 +118,9 @@ function addGarbageLines(count) {
     const lineCount = Math.max(0, Math.floor(Number(count) || 0));
     if (lineCount === 0) return;
 
-    const messiness = Math.max(0, Math.min(100, getGarbageMessiness()));
-    const alignedHole = Math.floor(Math.random() * COLS);
-
     for (let i = 0; i < lineCount; i++) {
-        let hole = alignedHole;
-        if (Math.random() * 100 < messiness) {
-            hole = Math.floor(Math.random() * COLS);
-        }
+        const hole = getNextGarbageHole();
+        pendingGarbageHoles.shift();
         const garbageRow = Array(COLS).fill("G");
         garbageRow[hole] = null;
 
