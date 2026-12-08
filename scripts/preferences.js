@@ -12,6 +12,14 @@ const DEFAULT_PREFERENCES = {
         arr: ARR_FRAMES,
         softDropMultiplier: SDF_MULTIPLIER
     },
+    zen: {
+        gravityFrames: 60,
+        garbageTimerEnabled: false,
+        garbageTimerSeconds: 30,
+        garbageLinesEnabled: false,
+        garbageLines: 10,
+        garbageMessiness: 50
+    },
     keybindings: {
         left: ["ArrowLeft"],
         right: ["ArrowRight"],
@@ -41,6 +49,7 @@ const KEYBINDING_ACTIONS = [
 const PIECE_TYPES = ["I", "J", "L", "O", "S", "T", "Z"];
 let gamePreferences = {
     handling: { ...DEFAULT_PREFERENCES.handling },
+    zen: { ...DEFAULT_PREFERENCES.zen },
     keybindings: Object.fromEntries(KEYBINDING_ACTIONS.map(({ id }) =>
         [id, [...DEFAULT_PREFERENCES.keybindings[id]]]
     )),
@@ -97,6 +106,27 @@ function loadPreferences() {
                     showPreferencesStatus("Some saved settings were invalid and have been reset.");
                 }
                 if (parsed.handling[name] === undefined) gamePreferences.handling[name] = fallback;
+            }
+        }
+        if (parsed.zen && typeof parsed.zen === "object") {
+            const integerRules = {
+                gravityFrames: [1, 60],
+                garbageTimerSeconds: [1, 3600],
+                garbageLines: [1, 20],
+                garbageMessiness: [0, 100]
+            };
+            for (const [name, fallback] of Object.entries(DEFAULT_PREFERENCES.zen)) {
+                if (typeof fallback === "boolean") {
+                    if (typeof parsed.zen[name] === "boolean") {
+                        gamePreferences.zen[name] = parsed.zen[name];
+                    }
+                } else if (integerRules[name]) {
+                    const value = Number(parsed.zen[name]);
+                    const [min, max] = integerRules[name];
+                    if (Number.isInteger(value) && value >= min && value <= max) {
+                        gamePreferences.zen[name] = value;
+                    }
+                }
             }
         }
         if (parsed.keybindings && typeof parsed.keybindings === "object") {
@@ -371,11 +401,63 @@ function initializePreferences() {
         });
     }
 
+    const zenGravityInput = document.getElementById("zenGravityInput");
+    const zenGarbageTimerEnabled = document.getElementById("zenGarbageTimerEnabled");
+    const zenGarbageTimerInput = document.getElementById("zenGarbageTimerInput");
+    const zenGarbageLinesEnabled = document.getElementById("zenGarbageLinesEnabled");
+    const zenGarbageLinesInput = document.getElementById("zenGarbageLinesInput");
+    const zenGarbageMessinessInput = document.getElementById("zenGarbageMessinessInput");
+    zenGravityInput.value = String(gamePreferences.zen.gravityFrames);
+    zenGarbageTimerEnabled.checked = gamePreferences.zen.garbageTimerEnabled;
+    zenGarbageTimerInput.value = String(gamePreferences.zen.garbageTimerSeconds);
+    zenGarbageLinesEnabled.checked = gamePreferences.zen.garbageLinesEnabled;
+    zenGarbageLinesInput.value = String(gamePreferences.zen.garbageLines);
+    zenGarbageMessinessInput.value = String(gamePreferences.zen.garbageMessiness);
+
+    const zenNumberInputs = [
+        { input: zenGravityInput, name: "gravityFrames", min: 1, max: 60 },
+        { input: zenGarbageTimerInput, name: "garbageTimerSeconds", min: 1, max: 3600 },
+        { input: zenGarbageLinesInput, name: "garbageLines", min: 1, max: 20 },
+        { input: zenGarbageMessinessInput, name: "garbageMessiness", min: 0, max: 100 }
+    ];
+
+    window.commitZenPreferences = function () {
+        let changed = false;
+        let invalid = false;
+        for (const { input, name, min, max } of zenNumberInputs) {
+            const value = input.valueAsNumber;
+            if (!Number.isInteger(value) || value < min || value > max) {
+                input.value = String(gamePreferences.zen[name]);
+                invalid = true;
+                continue;
+            }
+            if (gamePreferences.zen[name] !== value) {
+                gamePreferences.zen[name] = value;
+                changed = true;
+            }
+        }
+        if (gamePreferences.zen.garbageTimerEnabled !== zenGarbageTimerEnabled.checked) {
+            gamePreferences.zen.garbageTimerEnabled = zenGarbageTimerEnabled.checked;
+            changed = true;
+        }
+        if (gamePreferences.zen.garbageLinesEnabled !== zenGarbageLinesEnabled.checked) {
+            gamePreferences.zen.garbageLinesEnabled = zenGarbageLinesEnabled.checked;
+            changed = true;
+        }
+        if (typeof zenGarbageTimerAccumulatorMs !== "undefined") {
+            zenGarbageTimerAccumulatorMs = 0;
+        }
+        if (changed) persistPreferences();
+        if (invalid) showPreferencesStatus("Invalid Zen values were reset to their last valid settings.");
+        return !invalid;
+    };
+
     const dialog = document.getElementById("settingsDialog");
     const tabs = [
         { button: document.getElementById("handlingTab"), panel: document.getElementById("handlingPanel") },
         { button: document.getElementById("keybindingsTab"), panel: document.getElementById("keybindingsPanel") },
-        { button: document.getElementById("appearanceTab"), panel: document.getElementById("appearancePanel") }
+        { button: document.getElementById("appearanceTab"), panel: document.getElementById("appearancePanel") },
+        { button: document.getElementById("zenTab"), panel: document.getElementById("zenPanel") }
     ];
     for (const tab of tabs) {
         tab.button.addEventListener("click", () => {

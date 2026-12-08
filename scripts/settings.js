@@ -42,6 +42,10 @@ let remainingLines = 40;
 let remainingTSD = 20;
 let remainingTimeMs = BLITZ_DURATION_MS;
 let elapsedTimeMs = 0;
+let cheeseEnteredLines = 0;
+let cheeseClearedLines = 0;
+let cheeseRefillPending = false;
+let zenGarbageTimerAccumulatorMs = 0;
 let level = 1;
 let comboCount = 0;
 let hasPreviousLineClear = false;
@@ -65,6 +69,8 @@ function updateStats() {
         linesElement.textContent = String(remainingLines);
     } else if (currentGameMode.id === "20TSD") {
         linesElement.textContent = String(remainingTSD);
+    } else if (currentGameMode.id === "CHSE") {
+        linesElement.textContent = String(Math.max(0, 40 - cheeseClearedLines));
     } else {
         linesElement.textContent = String(lines);
     }
@@ -84,11 +90,42 @@ function handleGameMode(event) {
         if (currentGameMode.id === "Bltz") {
             remainingTimeMs = Math.max(0, remainingTimeMs - event.elapsed);
         }
+        if (currentGameMode.id === "ZEN" &&
+            gamePreferences.zen.garbageTimerEnabled &&
+            gamePreferences.zen.garbageLinesEnabled) {
+            zenGarbageTimerAccumulatorMs += event.elapsed;
+            const intervalMs = gamePreferences.zen.garbageTimerSeconds * 1000;
+            if (zenGarbageTimerAccumulatorMs >= intervalMs) {
+                zenGarbageTimerAccumulatorMs %= intervalMs;
+                addGarbageLines(gamePreferences.zen.garbageLines);
+            }
+        }
         updateStats();
         return currentGameMode.id === "Bltz" && remainingTimeMs === 0 ? "Time Up" : null;
     }
 
     if (event.type !== "lineClear") return null;
+
+    if (currentGameMode.id === "CHSE") {
+        if (event.garbageCleared > 0) {
+            cheeseClearedLines += event.garbageCleared;
+            cheeseRefillPending = true;
+        }
+
+        if (cheeseRefillPending && event.cleared === 0) {
+            if (cheeseEnteredLines < 40) {
+                const currentGarbageLines = countGarbageRowsOnBoard();
+                const refillToTen = Math.max(0, 10 - currentGarbageLines);
+                const batchSize = Math.min(refillToTen, 40 - cheeseEnteredLines);
+                addGarbageLines(batchSize);
+                cheeseEnteredLines += batchSize;
+            }
+            cheeseRefillPending = false;
+        }
+
+        updateStats();
+        return cheeseClearedLines >= 40 ? "Finish" : null;
+    }
 
     if (currentGameMode.id === "40L") {
         remainingLines -= event.cleared;
@@ -121,8 +158,9 @@ function handleGameModeSelection() {
     gameModeDescription.textContent = currentGameMode.description;
     linesLabel.textContent = currentGameMode.id === "40L" ? "Remaining lines" :
         currentGameMode.id === "20TSD" ? "Remaining TSD" :
+        currentGameMode.id === "CHSE" ? "Remaining garbage" :
             "Lines";
-    levelStat.hidden = ["40L", "20G", "20TSD"].includes(currentGameMode.id);
+    levelStat.hidden = ["40L", "20G", "20TSD", "CHSE", "ZEN"].includes(currentGameMode.id);
     updateStats();
 }
 

@@ -46,6 +46,8 @@
                     <option value="Bltz">Blitz</option>
                     <option value="20G">20G</option>
                     <option value="20TSD">20 TSD</option>
+                    <option value="CHSE">Cheese Race</option>
+                    <option value="ZEN">Zen</option>
                     <option value="Endls" selected>Endless</option>
                 </select>
             </label>
@@ -67,6 +69,8 @@
                 aria-controls="keybindingsPanel">Keybindings</button>
             <button type="button" role="tab" id="appearanceTab" aria-selected="false"
                 aria-controls="appearancePanel">Appearance</button>
+            <button type="button" role="tab" id="zenTab" aria-selected="false"
+                aria-controls="zenPanel">Zen</button>
         </div>
         <section id="handlingPanel" class="settings-panel" role="tabpanel" aria-labelledby="handlingTab">
             <label class="setting-number" for="dasInput">
@@ -105,6 +109,32 @@
                 <input id="backgroundImageInput" type="file" accept="image/*" aria-label="Background image">
                 <button type="button" data-reset-asset="background">Use default</button>
             </div>
+        </section>
+        <section id="zenPanel" class="settings-panel" role="tabpanel" aria-labelledby="zenTab" hidden>
+            <label class="setting-number" for="zenGravityInput">
+                <span>Gravity <small>frames per row</small></span>
+                <input id="zenGravityInput" type="number" min="1" max="60" step="1">
+            </label>
+            <label class="setting-number" for="zenGarbageTimerEnabled">
+                <span>Garbage timer</span>
+                <input id="zenGarbageTimerEnabled" type="checkbox">
+            </label>
+            <label class="setting-number" for="zenGarbageTimerInput">
+                <span>Timer interval <small>seconds</small></span>
+                <input id="zenGarbageTimerInput" type="number" min="1" max="3600" step="1">
+            </label>
+            <label class="setting-number" for="zenGarbageLinesEnabled">
+                <span>Garbage lines</span>
+                <input id="zenGarbageLinesEnabled" type="checkbox">
+            </label>
+            <label class="setting-number" for="zenGarbageLinesInput">
+                <span>Lines per garbage batch</span>
+                <input id="zenGarbageLinesInput" type="number" min="1" max="20" step="1">
+            </label>
+            <label class="setting-number" for="zenGarbageMessinessInput">
+                <span>Garbage messiness <small>percent</small></span>
+                <input id="zenGarbageMessinessInput" type="number" min="0" max="100" step="1">
+            </label>
         </section>
         <p id="settingsStatus" class="settings-status" role="status" aria-live="polite"></p>
     </dialog>

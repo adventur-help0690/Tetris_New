@@ -10,7 +10,9 @@ function updateFrame() {
         while (moveDown()) { }
         gravityAccumulator = 0;
     } else {
-        const gravityFrames = GRAVITY_FRAMES[Math.min(level - 1, GRAVITY_FRAMES.length - 1)];
+        const gravityFrames = currentGameMode.id === "ZEN"
+            ? gamePreferences.zen.gravityFrames
+            : GRAVITY_FRAMES[Math.min(level - 1, GRAVITY_FRAMES.length - 1)];
         gravityAccumulator += (softDrop ? gamePreferences.handling.softDropMultiplier : 1) / gravityFrames;
         while (gravityAccumulator >= 1) {
             if (moveDown(softDrop)) {
@@ -59,6 +61,7 @@ function gameLoop(timestamp) {
 
 function startGame() {
     if (running || startCountdownTimer !== null) return;
+    if (typeof commitZenPreferences === "function") commitZenPreferences();
 
     let countdown = COUNTDOWN_SECONDS;
     overlayTitle.textContent = String(countdown);
@@ -80,6 +83,7 @@ function startGame() {
 }
 
 function beginGame() {
+    if (typeof commitZenPreferences === "function") commitZenPreferences();
     if (testing) {
         board = generateBoard(testBoard);
         bag = [...testBag];
@@ -99,6 +103,10 @@ function beginGame() {
     remainingTSD = 20;
     remainingTimeMs = BLITZ_DURATION_MS;
     elapsedTimeMs = 0;
+    cheeseEnteredLines = 0;
+    cheeseClearedLines = 0;
+    cheeseRefillPending = false;
+    zenGarbageTimerAccumulatorMs = 0;
     b2bCount = 0;
     comboCount = 0;
     hasPreviousLineClear = false;
@@ -123,6 +131,10 @@ function beginGame() {
     setPerfectClear(false);
     setActionText(scoreActionElement, "");
     handleGameModeSelection();
+    if (currentGameMode.id === "CHSE") {
+        addGarbageLines(10);
+        cheeseEnteredLines = 10;
+    }
     fillQueue();
     spawnPiece();
     updateStats();

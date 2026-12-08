@@ -24,6 +24,7 @@ const LINE_SEND_MIN_FONT_SIZE = 20;
 const LINE_SEND_FONT_PER_LINE = 5;
 const LINE_SEND_MAX_FONT_SIZE = 48;
 const COUNTDOWN_SECONDS = 3;
+const GARBAGE_MESSINESS = 50;
 
 const gameModes = {
     "40L": {
@@ -45,6 +46,16 @@ const gameModes = {
         id: "20TSD",
         name: "20 TSD",
         description: "Clear 20 lines with T-Spin Doubles only."
+    },
+    "CHSE": {
+        id: "CHSE",
+        name: "Cheese Race",
+        description: "Clear 40 lines of garbage with maximum messiness."
+    },
+    "ZEN": {
+        id: "ZEN",
+        name: "Zen",
+        description: "Play with customized gravity and garbage settings."
     },
     "Endless": {
         id: "Endls",

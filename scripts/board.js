@@ -28,10 +28,16 @@ function lockPiece() {
         if (y >= 0 && y < ROWS) board[y][x] = currentPiece.type;
     }
 
+    const garbageCleared = countGarbageLinesInFullRows();
     const result = clearLines(spin, isTSpin);
     if (result.cleared > 0) recordLineSend(result.sentLines, cells);
     showActionText(result.cleared, spin, result.points, result.allClear, currentPiece.type);
-    const modeOutcome = handleGameMode({ type: "lineClear", cleared: result.cleared, spin });
+    const modeOutcome = handleGameMode({
+        type: "lineClear",
+        cleared: result.cleared,
+        garbageCleared,
+        spin
+    });
     if (modeOutcome) {
         endGame(modeOutcome);
         return;
@@ -72,6 +78,48 @@ function holdCurrentPiece() {
     }
     canHold = false;
     renderHold();
+}
+
+function getGarbageMessiness() {
+    if (currentGameMode && currentGameMode.id === "CHSE") {
+        return 100;
+    }
+    if (currentGameMode && currentGameMode.id === "ZEN") {
+        return gamePreferences.zen.garbageMessiness;
+    }
+    return GARBAGE_MESSINESS;
+}
+
+function countGarbageLinesInFullRows() {
+    return board.filter(row =>
+        row.every(cell => cell !== null) && row.includes("G")
+    ).length;
+}
+
+function countGarbageRowsOnBoard() {
+    return board.filter(row => row.includes("G")).length;
+}
+
+function addGarbageLines(count) {
+    const lineCount = Math.max(0, Math.floor(Number(count) || 0));
+    if (lineCount === 0) return;
+
+    const messiness = Math.max(0, Math.min(100, getGarbageMessiness()));
+    const alignedHole = Math.floor(Math.random() * COLS);
+
+    for (let i = 0; i < lineCount; i++) {
+        let hole = alignedHole;
+        if (Math.random() * 100 < messiness) {
+            hole = Math.floor(Math.random() * COLS);
+        }
+        const garbageRow = Array(COLS).fill("G");
+        garbageRow[hole] = null;
+
+        if (board.length > 0) board.shift();
+        board.push(garbageRow);
+    }
+
+    if (running) render();
 }
 
 // =================================================================================
