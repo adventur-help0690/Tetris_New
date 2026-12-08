@@ -20,8 +20,11 @@ A browser-based modern Tetris game built with HTML canvas and vanilla JavaScript
 
 ## Running the Game
 
-Open `main.html` in a modern desktop browser, or serve the project directory with any local static file server.
+- Play the game online at [here](https://adventur-help0690.github.io/Tetris_New/).
 
+- Open `main.html` in a modern desktop browser, or serve the project directory with any local static file server.
+
+- Running a local server with Python 3:
 ```powershell
 python -m http.server 8000
 ```
