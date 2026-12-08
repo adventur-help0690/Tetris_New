@@ -25,6 +25,9 @@ const comboActionElement = document.getElementById("combo");
 const b2bActionElement = document.getElementById("b2bCounter");
 const perfectClearElement = document.getElementById("perfectClear");
 const scoreActionElement = document.getElementById("scoreAction");
+const backfireQueueElement = document.getElementById("backfireQueue");
+const backfireQueueCanvas = document.getElementById("backfireQueueCanvas");
+const backfireQueueContext = backfireQueueCanvas.getContext("2d");
 
 let board;
 let bag = [];
@@ -46,6 +49,7 @@ let cheeseEnteredLines = 0;
 let cheeseClearedLines = 0;
 let cheeseRefillPending = false;
 let zenGarbageTimerAccumulatorMs = 0;
+let pendingBackfireLines = 0;
 let pendingGarbageHoles = [];
 let alignedGarbageHole = null;
 let level = 1;
@@ -84,6 +88,32 @@ function updateStats() {
     const seconds = String(totalSeconds % 60).padStart(2, "0");
     timeElement.textContent = `${minutes}:${seconds}`;
     levelElement.textContent = String(level);
+}
+
+function renderBackfireQueue() {
+    const visible = currentGameMode.id === "ZEN" && gamePreferences.zen.backfireEnabled;
+    document.querySelector(".game").classList.toggle("has-backfire-queue", visible);
+    backfireQueueElement.hidden = !visible;
+    backfireQueueContext.clearRect(0, 0, backfireQueueCanvas.width, backfireQueueCanvas.height);
+    backfireQueueContext.fillStyle = "#080a0f";
+    backfireQueueContext.fillRect(0, 0, backfireQueueCanvas.width, backfireQueueCanvas.height);
+    backfireQueueCanvas.setAttribute(
+        "aria-label",
+        `${pendingBackfireLines} queued backfire garbage ${pendingBackfireLines === 1 ? "line" : "lines"}`
+    );
+
+    if (!visible) return;
+    const visibleLines = Math.min(pendingBackfireLines, VISIBLE_ROWS);
+    for (let index = 0; index < visibleLines; index++) {
+        drawCell(backfireQueueContext, 0, VISIBLE_ROWS - index - 1, "G", CELL_SIZE);
+    }
+    if (pendingBackfireLines > VISIBLE_ROWS) {
+        backfireQueueContext.fillStyle = "#ffffff";
+        backfireQueueContext.font = "bold 12px Arial, Helvetica, sans-serif";
+        backfireQueueContext.textAlign = "center";
+        backfireQueueContext.textBaseline = "top";
+        backfireQueueContext.fillText(`+${pendingBackfireLines - VISIBLE_ROWS}`, CELL_SIZE / 2, 2);
+    }
 }
 
 function handleGameMode(event) {
@@ -164,5 +194,6 @@ function handleGameModeSelection() {
     levelStat.hidden = ["40L", "20G", "20TSD", "CHSE", "ZEN"].includes(currentGameMode.id);
     updateStats();
     renderGarbageHoleIndicator();
+    renderBackfireQueue();
 }
 

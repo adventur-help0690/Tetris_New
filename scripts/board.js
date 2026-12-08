@@ -31,6 +31,7 @@ function lockPiece() {
     const garbageCleared = countGarbageLinesInFullRows();
     const result = clearLines(spin, isTSpin);
     if (result.cleared > 0) recordLineSend(result.sentLines, cells);
+    resolveBackfireQueue(result.cleared, result.sentLines);
     showActionText(result.cleared, spin, result.points, result.allClear, currentPiece.type);
     const modeOutcome = handleGameMode({
         type: "lineClear",
@@ -112,6 +113,31 @@ function countGarbageLinesInFullRows() {
 
 function countGarbageRowsOnBoard() {
     return board.filter(row => row.includes("G")).length;
+}
+
+function resolveBackfireQueue(cleared, sentLines) {
+    if (currentGameMode.id !== "ZEN" || !gamePreferences.zen.backfireEnabled) {
+        pendingBackfireLines = 0;
+        renderBackfireQueue();
+        return;
+    }
+
+    if (cleared > 0) {
+        if (pendingBackfireLines > 0) {
+            pendingBackfireLines = Math.max(0, pendingBackfireLines - sentLines);
+        } else {
+            pendingBackfireLines = Math.floor(sentLines * gamePreferences.zen.backfireMultiplier);
+        }
+        renderBackfireQueue();
+        return;
+    }
+
+    if (pendingBackfireLines > 0) {
+        const linesToEnter = pendingBackfireLines;
+        pendingBackfireLines = 0;
+        addGarbageLines(linesToEnter);
+    }
+    renderBackfireQueue();
 }
 
 function addGarbageLines(count) {

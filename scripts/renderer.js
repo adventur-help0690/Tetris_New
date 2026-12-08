@@ -90,7 +90,9 @@ function renderGarbageHoleIndicator() {
 
     const shouldShow = currentGameMode.id === "CHSE" ||
         (currentGameMode.id === "ZEN" &&
-            (gamePreferences.zen.garbageLinesEnabled || gamePreferences.zen.garbageTimerEnabled));
+            (gamePreferences.zen.garbageLinesEnabled ||
+                gamePreferences.zen.garbageTimerEnabled ||
+                gamePreferences.zen.backfireEnabled));
     canvas.hidden = !shouldShow;
     if (!shouldShow) return;
 

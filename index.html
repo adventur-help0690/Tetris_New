@@ -22,6 +22,11 @@
             </div>
         </aside>
 
+        <aside id="backfireQueue" class="backfire-queue" hidden aria-label="Backfire garbage queue">
+            <canvas id="backfireQueueCanvas" width="30" height="600"
+                aria-label="No queued backfire garbage"></canvas>
+        </aside>
+
         <div class="board-column">
             <section class="board-wrap">
                 <canvas id="board" width="300" height="600"></canvas>
@@ -138,6 +143,14 @@
             <label class="setting-number" for="zenGarbageMessinessInput">
                 <span>Garbage messiness <small>percent</small></span>
                 <input id="zenGarbageMessinessInput" type="number" min="0" max="100" step="1">
+            </label>
+            <label class="setting-number" for="zenBackfireEnabled">
+                <span>Backfire</span>
+                <input id="zenBackfireEnabled" type="checkbox">
+            </label>
+            <label class="setting-number" for="zenBackfireMultiplierInput">
+                <span>Backfire multiplier</span>
+                <input id="zenBackfireMultiplierInput" type="number" min="0" max="10" step="0.1">
             </label>
         </section>
         <p id="settingsStatus" class="settings-status" role="status" aria-live="polite"></p>

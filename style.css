@@ -26,6 +26,27 @@ body {
     gap: 18px;
 }
 
+.game.has-backfire-queue {
+    grid-template-columns: 120px 30px 300px 120px;
+}
+
+.backfire-queue {
+    position: relative;
+    width: 30px;
+    height: 600px;
+    background: #080a0f;
+}
+
+.backfire-queue[hidden] {
+    display: none;
+}
+
+#backfireQueueCanvas {
+    display: block;
+    width: 30px;
+    height: 600px;
+}
+
 .board-column {
     width: 300px;
 }

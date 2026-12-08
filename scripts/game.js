@@ -110,6 +110,7 @@ function beginGame() {
     cheeseClearedLines = 0;
     cheeseRefillPending = false;
     zenGarbageTimerAccumulatorMs = 0;
+    pendingBackfireLines = 0;
     b2bCount = 0;
     comboCount = 0;
     hasPreviousLineClear = false;

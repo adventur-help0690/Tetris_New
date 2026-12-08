@@ -18,7 +18,9 @@ const DEFAULT_PREFERENCES = {
         garbageTimerSeconds: 30,
         garbageLinesEnabled: false,
         garbageLines: 10,
-        garbageMessiness: 50
+        garbageMessiness: 50,
+        backfireEnabled: false,
+        backfireMultiplier: 1
     },
     keybindings: {
         left: ["ArrowLeft"],
@@ -124,6 +126,11 @@ function loadPreferences() {
                     const value = Number(parsed.zen[name]);
                     const [min, max] = integerRules[name];
                     if (Number.isInteger(value) && value >= min && value <= max) {
+                        gamePreferences.zen[name] = value;
+                    }
+                } else if (name === "backfireMultiplier") {
+                    const value = Number(parsed.zen[name]);
+                    if (Number.isFinite(value) && value >= 0 && value <= 10) {
                         gamePreferences.zen[name] = value;
                     }
                 }
@@ -407,26 +414,31 @@ function initializePreferences() {
     const zenGarbageLinesEnabled = document.getElementById("zenGarbageLinesEnabled");
     const zenGarbageLinesInput = document.getElementById("zenGarbageLinesInput");
     const zenGarbageMessinessInput = document.getElementById("zenGarbageMessinessInput");
+    const zenBackfireEnabled = document.getElementById("zenBackfireEnabled");
+    const zenBackfireMultiplierInput = document.getElementById("zenBackfireMultiplierInput");
     zenGravityInput.value = String(gamePreferences.zen.gravityFrames);
     zenGarbageTimerEnabled.checked = gamePreferences.zen.garbageTimerEnabled;
     zenGarbageTimerInput.value = String(gamePreferences.zen.garbageTimerSeconds);
     zenGarbageLinesEnabled.checked = gamePreferences.zen.garbageLinesEnabled;
     zenGarbageLinesInput.value = String(gamePreferences.zen.garbageLines);
     zenGarbageMessinessInput.value = String(gamePreferences.zen.garbageMessiness);
+    zenBackfireEnabled.checked = gamePreferences.zen.backfireEnabled;
+    zenBackfireMultiplierInput.value = String(gamePreferences.zen.backfireMultiplier);
 
     const zenNumberInputs = [
-        { input: zenGravityInput, name: "gravityFrames", min: 1, max: 60 },
-        { input: zenGarbageTimerInput, name: "garbageTimerSeconds", min: 1, max: 3600 },
-        { input: zenGarbageLinesInput, name: "garbageLines", min: 1, max: 20 },
-        { input: zenGarbageMessinessInput, name: "garbageMessiness", min: 0, max: 100 }
+        { input: zenGravityInput, name: "gravityFrames", min: 1, max: 60, integer: true },
+        { input: zenGarbageTimerInput, name: "garbageTimerSeconds", min: 1, max: 3600, integer: true },
+        { input: zenGarbageLinesInput, name: "garbageLines", min: 1, max: 20, integer: true },
+        { input: zenGarbageMessinessInput, name: "garbageMessiness", min: 0, max: 100, integer: true },
+        { input: zenBackfireMultiplierInput, name: "backfireMultiplier", min: 0, max: 10, integer: false }
     ];
 
     window.commitZenPreferences = function () {
         let changed = false;
         let invalid = false;
-        for (const { input, name, min, max } of zenNumberInputs) {
+        for (const { input, name, min, max, integer } of zenNumberInputs) {
             const value = input.valueAsNumber;
-            if (!Number.isInteger(value) || value < min || value > max) {
+            if (!Number.isFinite(value) || (integer && !Number.isInteger(value)) || value < min || value > max) {
                 input.value = String(gamePreferences.zen[name]);
                 invalid = true;
                 continue;
@@ -442,6 +454,10 @@ function initializePreferences() {
         }
         if (gamePreferences.zen.garbageLinesEnabled !== zenGarbageLinesEnabled.checked) {
             gamePreferences.zen.garbageLinesEnabled = zenGarbageLinesEnabled.checked;
+            changed = true;
+        }
+        if (gamePreferences.zen.backfireEnabled !== zenBackfireEnabled.checked) {
+            gamePreferences.zen.backfireEnabled = zenBackfireEnabled.checked;
             changed = true;
         }
         if (typeof zenGarbageTimerAccumulatorMs !== "undefined") {
