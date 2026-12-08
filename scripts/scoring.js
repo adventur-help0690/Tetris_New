@@ -123,6 +123,7 @@ function showActionText(cleared, spin, points = 0, allClear = false, pieceType =
 }
 
 function setActionText(element, text) {
+    if (!element) return;
     element.classList.remove("action-fade");
     element.textContent = text;
     if (text) {
