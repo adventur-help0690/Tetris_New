@@ -101,7 +101,7 @@ function renderGarbageHoleIndicator() {
                 gamePreferences.zen.backfireEnabled));
     canvas.hidden = !shouldShow;
     canvas.closest(".board-column").classList.toggle("has-garbage-hole-indicator", shouldShow);
-    if (!shouldShow) return;
+    if (!shouldShow || (currentGameMode.id === "CHSE" && cheeseEnteredLines >= 40)) return;
 
     const hole = getNextGarbageHole();
     for (let x = 0; x < COLS; x++) {
