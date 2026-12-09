@@ -259,8 +259,8 @@ function getPieceSprite(type) {
     const index = SPRITE_ORDER[type];
     if (index === undefined) return null;
     const stride = metrics.sourceSize + metrics.gap;
-    const sourceX = isHorizontal ? index * stride : 0;
-    const sourceY = isHorizontal ? 0 : index * stride;
+    const sourceX = isHorizontal ? metrics.offset + index * stride : metrics.crossOffset;
+    const sourceY = isHorizontal ? metrics.crossOffset : metrics.offset + index * stride;
     if (sourceX + metrics.sourceSize > image.naturalWidth ||
         sourceY + metrics.sourceSize > image.naturalHeight) {
         return null;
@@ -279,11 +279,19 @@ function getSpriteSheetMetrics(image, orientation) {
     const spriteCount = Object.keys(SPRITE_ORDER).length;
     const availableLength = orientation === "horizontal" ? image.naturalWidth : image.naturalHeight;
     const spacing = availableLength - spriteCount * sourceSize;
+    const paddedSourceSize = sourceSize - 2;
+    const paddedSpacing = availableLength - spriteCount * paddedSourceSize;
+    if (paddedSourceSize > 0 && paddedSpacing === spriteCount + 1) {
+        return { sourceSize: paddedSourceSize, gap: 1, offset: 1, crossOffset: 1 };
+    }
     if (sourceSize <= 0 || spacing < 0) return null;
+    if (spacing === spriteCount + 1) {
+        return { sourceSize, gap: 1, offset: 1, crossOffset: 0 };
+    }
     const gap = Math.floor(spacing / (spriteCount - 1));
     const requiredLength = spriteCount * sourceSize + (spriteCount - 1) * gap;
     if (requiredLength > availableLength) return null;
-    return { sourceSize, gap };
+    return { sourceSize, gap, offset: 0, crossOffset: 0 };
 }
 
 function spriteSheetFits(image, orientation) {

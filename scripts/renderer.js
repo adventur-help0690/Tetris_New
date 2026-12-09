@@ -105,7 +105,7 @@ function renderGarbageHoleIndicator() {
     }
 }
 
-function drawPreview(context, canvas, type, color = COLORS[type], useSprite = true) {
+function drawPreview(context, canvas, type, color = COLORS[type], spriteType = type) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (!type) return;
     const cells = PIECES[type];
@@ -117,7 +117,7 @@ function drawPreview(context, canvas, type, color = COLORS[type], useSprite = tr
     const offsetX = (canvas.width - (maxX - minX + 1) * size) / 2;
     const offsetY = (canvas.height - (maxY - minY + 1) * size) / 2;
     for (const [x, y] of cells) {
-        const sprite = useSprite && getPieceSprite(type);
+        const sprite = getPieceSprite(spriteType);
         if (sprite) {
             context.drawImage(
                 sprite.image,
@@ -138,7 +138,8 @@ function drawPreview(context, canvas, type, color = COLORS[type], useSprite = tr
 }
 
 function renderHold() {
-    drawPreview(holdContext, holdCanvas, heldPiece, canHold ? COLORS[heldPiece] : COLORS.G, canHold);
+    drawPreview(holdContext, holdCanvas, heldPiece, canHold ? COLORS[heldPiece] : COLORS.G,
+        canHold ? heldPiece : "G");
 }
 
 function renderNext() {
