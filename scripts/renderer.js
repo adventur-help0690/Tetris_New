@@ -25,6 +25,12 @@ function drawCell(context, x, y, type, size) {
 }
 
 function renderBoard() {
+    const hasTopWarning = board
+        .slice(HIDDEN_ROWS, HIDDEN_ROWS + 3)
+        .some(row => row.some(cell => cell !== null));
+    boardCanvas.closest(".board-column").classList.toggle("has-top-warning", hasTopWarning);
+    document.body.classList.toggle("has-top-warning", hasTopWarning);
+
     boardContext.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
     boardContext.fillStyle = "#080a0f";
     boardContext.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
