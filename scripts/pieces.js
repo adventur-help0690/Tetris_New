@@ -81,7 +81,7 @@ function getTSpinType(piece) {
         Number(topLeft) + Number(topRight) +
         Number(bottomLeft) + Number(bottomRight);
 
-    if (occupiedCorners < 2) return null;
+    if (occupiedCorners <= 2) return null;
 
     let frontCornersFilled;
     if (piece.rotation === 0) {

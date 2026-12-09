@@ -25,6 +25,17 @@ body {
     color: #f5f7ff;
 }
 
+.version-text {
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    z-index: 5;
+    color: #aeb8c9;
+    font-size: 12px;
+    line-height: 1;
+    pointer-events: none;
+}
+
 .game {
     display: grid;
     grid-template-columns: var(--side-width) calc(var(--playfield-width) + var(--rail-width) + 20px) var(--side-width);

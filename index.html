@@ -9,6 +9,7 @@
 </head>
 
 <body>
+    <div id="versionText" class="version-text">v0.5.6</div>
     <main class="game">
         <div class="left-column">
             <aside class="panel hold-panel">
@@ -43,8 +44,8 @@
                     <button id="startButton" type="button">Start</button>
                 </div>
             </section>
-            <canvas id="garbageHoleIndicator" width="300" height="30" hidden
-                aria-label="Next garbage hole indicator" title="Next garbage hole"></canvas>
+            <canvas id="garbageHoleIndicator" width="300" height="30" hidden aria-label="Next garbage hole indicator"
+                title="Next garbage hole"></canvas>
         </div>
 
         <aside class="panel next-panel">
@@ -54,21 +55,22 @@
     </main>
 
     <aside class="viewport-controls" aria-label="Game controls">
-            <button id="settingsButton" class="settings-button" type="button" aria-label="Settings" title="Settings">⚙️</button>
-            <div class="mode-control">
-                <label class="mode-select" for="gameMode">Mode
-                    <select id="gameMode">
-                        <option value="40L">40 Lines</option>
-                        <option value="Bltz">Blitz</option>
-                        <option value="20G">20G</option>
-                        <option value="20TSD">20 TSD</option>
-                        <option value="CHSE">Cheese Race</option>
-                        <option value="ZEN">Zen</option>
-                        <option value="Endls" selected>Endless</option>
-                    </select>
-                </label>
-                <p id="gameModeDescription" class="mode-description" aria-live="polite"></p>
-            </div>
+        <button id="settingsButton" class="settings-button" type="button" aria-label="Settings"
+            title="Settings">⚙️</button>
+        <div class="mode-control">
+            <label class="mode-select" for="gameMode">Mode
+                <select id="gameMode">
+                    <option value="40L">40 Lines</option>
+                    <option value="Bltz">Blitz</option>
+                    <option value="20G">20G</option>
+                    <option value="20TSD">20 TSD</option>
+                    <option value="CHSE">Cheese Race</option>
+                    <option value="ZEN">Zen</option>
+                    <option value="Endls" selected>Endless</option>
+                </select>
+            </label>
+            <p id="gameModeDescription" class="mode-description" aria-live="polite"></p>
+        </div>
     </aside>
 
     <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
@@ -83,8 +85,7 @@
                 aria-controls="keybindingsPanel">Keybindings</button>
             <button type="button" role="tab" id="appearanceTab" aria-selected="false"
                 aria-controls="appearancePanel">Appearance</button>
-            <button type="button" role="tab" id="zenTab" aria-selected="false"
-                aria-controls="zenPanel">Zen</button>
+            <button type="button" role="tab" id="zenTab" aria-selected="false" aria-controls="zenPanel">Zen</button>
         </div>
         <section id="handlingPanel" class="settings-panel" role="tabpanel" aria-labelledby="handlingTab">
             <label class="setting-number" for="dasInput">
