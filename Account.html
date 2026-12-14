@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <meta name="theme-color" content="#090b18">
+    <link rel="stylesheet" href="Account.css">
+</head>
+
+<body>
+    <main class="account-page">
+        <a class="brand" href="index.html" aria-label="Tetris home">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>TETRIS</span>
+        </a>
+
+        <section class="account-card" aria-labelledby="formTitle">
+            <div class="card-heading">
+                <p class="eyebrow">YOUR NEXT RUN STARTS HERE</p>
+                <h1 id="formTitle">Welcome back</h1>
+                <p id="formDescription" class="form-description">Log in to continue playing.</p>
+            </div>
+
+            <div class="account-tabs" role="group" aria-label="Account action">
+                <button id="loginTab" class="account-tab is-active" type="button" aria-pressed="true">Login</button>
+                <button id="registerTab" class="account-tab" type="button" aria-pressed="false">Create account</button>
+            </div>
+
+            <form id="accountForm">
+                <label class="field" for="email">
+                    <span>Email</span>
+                    <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com"
+                        required>
+                </label>
+
+                <label class="field" for="password">
+                    <span>Password</span>
+                    <input id="password" name="password" type="password" autocomplete="current-password"
+                        placeholder="At least 6 characters" minlength="6" required>
+                </label>
+
+                <label id="confirmPasswordField" class="field" for="confirmPassword" hidden>
+                    <span>Confirm password</span>
+                    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password"
+                        placeholder="Enter your password again" minlength="6">
+                </label>
+
+                <p id="accountMessage" class="account-message" role="status" aria-live="polite"></p>
+
+                <button id="submitButton" class="submit-button" type="submit">Login</button>
+            </form>
+
+            <p class="switch-prompt">
+                <span id="switchPrompt">New to Tetris?</span>
+                <button id="switchModeButton" class="text-button" type="button">Create an account</button>
+            </p>
+        </section>
+
+        <a class="back-link" href="index.html"><span aria-hidden="true">&larr;</span> Back to the game</a>
+    </main>
+    <script type="module" src="scripts/account.js"></script>
+</body>
+
+</html>

@@ -1,4 +1,4 @@
-# Modern Tetris - HTML (v0.5.8.1)
+# Modern Tetris - HTML (v0.5.9)
 
 A browser-based modern Tetris game built with HTML canvas and vanilla JavaScript.
 
@@ -30,6 +30,10 @@ python -m http.server 8000
 ```
 
 Then visit `http://localhost:8000/main.html`.
+
+## Account
+
+Open `Account.html` to create an account or log in with Firebase email/password authentication. Add your Firebase web app settings to `scripts/firebase-config.js` and enable the Email/Password provider in Firebase Authentication before using the form.
 
 ## Controls
 

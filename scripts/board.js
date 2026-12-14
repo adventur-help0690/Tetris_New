@@ -91,15 +91,31 @@ function getGarbageMessiness() {
     return GARBAGE_MESSINESS;
 }
 
+function getHoleAboveCheeseRow() {
+    if (currentGameMode.id !== "CHSE" || !board || board.length === 0) return null;
+
+    const row = board[board.length - 1];
+    if (!row.includes("G")) return null;
+    const hole = row.indexOf(null);
+    return hole >= 0 ? hole : null;
+}
+
+function getRandomGarbageHole(excludedHole = null) {
+    const hole = Math.floor(Math.random() * (COLS - (excludedHole === null ? 0 : 1)));
+    return excludedHole !== null && hole >= excludedHole ? hole + 1 : hole;
+}
+
 function getNextGarbageHole() {
     if (alignedGarbageHole === null) {
         alignedGarbageHole = Math.floor(Math.random() * COLS);
     }
     if (pendingGarbageHoles.length === 0) {
         const messiness = Math.max(0, Math.min(100, getGarbageMessiness()));
-        const hole = Math.random() * 100 < messiness
-            ? Math.floor(Math.random() * COLS)
-            : alignedGarbageHole;
+        const hole = currentGameMode.id === "CHSE"
+            ? getRandomGarbageHole(getHoleAboveCheeseRow())
+            : Math.random() * 100 < messiness
+                ? Math.floor(Math.random() * COLS)
+                : alignedGarbageHole;
         pendingGarbageHoles.push(hole);
     }
     return pendingGarbageHoles[0];
@@ -145,7 +161,12 @@ function addGarbageLines(count) {
     if (lineCount === 0) return;
 
     for (let i = 0; i < lineCount; i++) {
-        const hole = getNextGarbageHole();
+        let hole = getNextGarbageHole();
+        const holeAbove = getHoleAboveCheeseRow();
+        if (holeAbove !== null && hole === holeAbove) {
+            hole = getRandomGarbageHole(holeAbove);
+            pendingGarbageHoles[0] = hole;
+        }
         pendingGarbageHoles.shift();
         const garbageRow = Array(COLS).fill("G");
         garbageRow[hole] = null;
