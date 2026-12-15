@@ -37,7 +37,7 @@ for (const mode of gameModes) {
     button.querySelector(".card-description").textContent = mode.description;
     modeButtons.set(mode.id, button);
     button.addEventListener("click", () => {
-        window.location.href = `index.html?mode=${encodeURIComponent(mode.id)}&back=MainMenu.html`;
+        window.location.href = `gameplay.html?mode=${encodeURIComponent(mode.id)}`;
     });
     modeGrid.appendChild(button);
 }

@@ -518,7 +518,7 @@ function initializePreferences() {
     document.getElementById("closeSettingsButton").addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => {
         if (new URLSearchParams(window.location.search).get("settings") === "1") {
-            window.location.href = "MainMenu.html";
+            window.location.href = "index.html";
         }
     });
     document.getElementById("spriteSheetInput").addEventListener("change", event => {

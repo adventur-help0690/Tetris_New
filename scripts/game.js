@@ -194,7 +194,7 @@ startButton.addEventListener("click", startGame);
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keydown", event => {
     if (event.key !== "Escape" || document.getElementById("settingsDialog").open) return;
-    window.location.href = "MainMenu.html";
+    window.location.href = "index.html";
 });
 window.addEventListener("keyup", handleKeyUp);
 window.addEventListener("blur", () => {
