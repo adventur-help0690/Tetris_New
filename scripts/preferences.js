@@ -12,6 +12,9 @@ const DEFAULT_PREFERENCES = {
         arr: ARR_FRAMES,
         softDropMultiplier: SDF_MULTIPLIER
     },
+    display: {
+        showMilliseconds: true
+    },
     zen: {
         gravityFrames: 60,
         garbageTimerEnabled: false,
@@ -51,6 +54,7 @@ const KEYBINDING_ACTIONS = [
 const PIECE_TYPES = ["I", "J", "L", "O", "S", "T", "Z"];
 let gamePreferences = {
     handling: { ...DEFAULT_PREFERENCES.handling },
+    display: { ...DEFAULT_PREFERENCES.display },
     zen: { ...DEFAULT_PREFERENCES.zen },
     keybindings: Object.fromEntries(KEYBINDING_ACTIONS.map(({ id }) =>
         [id, [...DEFAULT_PREFERENCES.keybindings[id]]]
@@ -109,6 +113,10 @@ function loadPreferences() {
                 }
                 if (parsed.handling[name] === undefined) gamePreferences.handling[name] = fallback;
             }
+        }
+        if (parsed.display && typeof parsed.display === "object" &&
+            typeof parsed.display.showMilliseconds === "boolean") {
+            gamePreferences.display.showMilliseconds = parsed.display.showMilliseconds;
         }
         if (parsed.zen && typeof parsed.zen === "object") {
             const integerRules = {
@@ -416,6 +424,14 @@ function initializePreferences() {
         });
     }
 
+    const showMillisecondsInput = document.getElementById("showMillisecondsInput");
+    showMillisecondsInput.checked = gamePreferences.display.showMilliseconds;
+    showMillisecondsInput.addEventListener("change", () => {
+        gamePreferences.display.showMilliseconds = showMillisecondsInput.checked;
+        persistPreferences();
+        updateStats();
+    });
+
     const zenGravityInput = document.getElementById("zenGravityInput");
     const zenGarbageTimerEnabled = document.getElementById("zenGarbageTimerEnabled");
     const zenGarbageTimerInput = document.getElementById("zenGarbageTimerInput");
@@ -479,11 +495,17 @@ function initializePreferences() {
     const dialog = document.getElementById("settingsDialog");
     const tabs = [
         { button: document.getElementById("handlingTab"), panel: document.getElementById("handlingPanel") },
+        { button: document.getElementById("displayTab"), panel: document.getElementById("displayPanel") },
         { button: document.getElementById("keybindingsTab"), panel: document.getElementById("keybindingsPanel") },
         { button: document.getElementById("appearanceTab"), panel: document.getElementById("appearancePanel") },
         { button: document.getElementById("zenTab"), panel: document.getElementById("zenPanel") }
     ];
     for (const tab of tabs) {
+        if (tab.button.id === "zenTab" && new URLSearchParams(window.location.search).get("hideZen") === "1") {
+            tab.button.hidden = true;
+            tab.panel.hidden = true;
+            continue;
+        }
         tab.button.addEventListener("click", () => {
             for (const candidate of tabs) {
                 const selected = candidate === tab;
@@ -494,6 +516,11 @@ function initializePreferences() {
     }
     document.getElementById("settingsButton").addEventListener("click", () => dialog.showModal());
     document.getElementById("closeSettingsButton").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => {
+        if (new URLSearchParams(window.location.search).get("settings") === "1") {
+            window.location.href = "MainMenu.html";
+        }
+    });
     document.getElementById("spriteSheetInput").addEventListener("change", event => {
         saveImageFile(event.target.files[0], "spriteSheet");
         event.target.value = "";
@@ -522,4 +549,7 @@ function initializePreferences() {
         customBackgroundImage = image;
         refreshAppearance();
     }, "background");
+    if (new URLSearchParams(window.location.search).get("settings") === "1") {
+        dialog.showModal();
+    }
 }

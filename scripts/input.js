@@ -32,6 +32,17 @@ function handleKeyDown(event) {
     if (document.getElementById("settingsDialog").open) return;
 
     const code = event.code;
+    const isStartKey = code === "Space" || event.key === " ";
+    if (!running &&
+        startCountdownTimer === null &&
+        !startButton.hidden &&
+        !startButton.disabled &&
+        isStartKey &&
+        !event.repeat) {
+        event.preventDefault();
+        startButton.click();
+        return;
+    }
     const direction = isPreferenceKeyBound("left", code) ? -1 :
         isPreferenceKeyBound("right", code) ? 1 : 0;
     const isSoftDrop = isPreferenceKeyBound("softDrop", code);

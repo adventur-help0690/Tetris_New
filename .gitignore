@@ -4,3 +4,5 @@
 *.gif
 *.ico
 *.log
+!profile.png
+functions/node_modules/

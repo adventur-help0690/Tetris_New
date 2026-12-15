@@ -22,18 +22,20 @@ A browser-based modern Tetris game built with HTML canvas and vanilla JavaScript
 
 - Play the game online at [here](https://adventur-help0690.github.io/Tetris_New/).
 
-- Open `main.html` in a modern desktop browser, or serve the project directory with any local static file server.
+- Open `MainMenu.html` in a modern desktop browser, or serve the project directory with any local static file server.
 
 - Running a local server with Python 3:
 ```powershell
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/main.html`.
+Then visit `http://localhost:8000/MainMenu.html`.
 
 ## Account
 
-Open `Account.html` to create an account or log in with Firebase email/password authentication. Add your Firebase web app settings to `scripts/firebase-config.js` and enable the Email/Password provider in Firebase Authentication before using the form.
+Open `Account.html` to create an account or log in with Firebase email/password authentication. Creating an account while playing as a guest links the email/password credential to the guest identity.
+
+Guest play uses Firebase Anonymous Authentication and records activity in Firestore. Best scores are saved per game mode and shown on the mode cards; linking an email/password account preserves the guest's scores. The account-creation reminder appears after seven days from the guest account's creation. A scheduled Cloud Function deletes anonymous accounts and their saved scores after seven days without recorded activity (within the next hourly run). Enable Anonymous and Email/Password sign-in in Firebase Authentication, create a Firestore database, then deploy the rules and cleanup function with `firebase deploy --only firestore:rules,functions`. Scheduled Functions require a Firebase project with billing enabled.
 
 ## Controls
 
@@ -172,17 +174,17 @@ In 20G mode, pieces fall all the way down immediately.
 
 ### 20G
 
-- Goal: clear 20 lines.
+- Goal: clear 40 lines.
 - Gravity is forced to maximum; pieces drop instantly.
-- Clearing 20 lines displays **Finish**.
+- Clearing 40 lines displays **Finish**.
 
 ### 20 TSD
 
-- Goal: clear 20 lines exclusively with T-spin Doubles.
+- Goal: clear 40 lines exclusively with T-spin Doubles.
 - The Lines panel shows remaining TSD lines.
 - A clear must be exactly two lines and must be detected as a T-spin.
 - Any different clear ends the run with **Game Over**.
-- Completing 20 lines displays **Finish**.
+- Completing 40 lines displays **Finish**.
 
 ### Endless
 

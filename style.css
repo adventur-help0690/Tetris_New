@@ -48,6 +48,70 @@ body {
     pointer-events: none;
 }
 
+.menu-back {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 6;
+    border: 1px solid #716cff66;
+    border-radius: 6px;
+    padding: 8px 11px;
+    background: #171651;
+    color: #e0dfff;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.menu-back:hover {
+    border-color: #aaa7ff;
+    background: #292a50;
+}
+
+.guest-reminder {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: calc(100vw - 280px);
+    border: 1px solid #f7c97966;
+    border-radius: 7px;
+    padding: 9px 12px;
+    background: #302719;
+    color: #f8e6bf;
+    font-size: 12px;
+    transform: translateX(-50%);
+}
+
+.guest-reminder[hidden] {
+    display: none;
+}
+
+.guest-reminder p {
+    margin: 0;
+}
+
+.guest-reminder a {
+    flex: 0 0 auto;
+    color: #ffda8b;
+    font-weight: 700;
+}
+
+.progress-status {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    z-index: 6;
+    margin: 0;
+    color: #b7b4ff;
+    font-size: 13px;
+    text-align: center;
+    text-shadow: 0 1px 4px #000;
+    transform: translateX(-50%);
+}
+
 .game {
     display: grid;
     grid-template-columns: var(--side-width) calc(var(--playfield-width) + var(--rail-width) + 20px) var(--side-width);
@@ -557,6 +621,10 @@ body.has-top-warning .mode-select select {
     gap: 8px;
 }
 
+.viewport-controls[hidden] {
+    display: none;
+}
+
 .settings-button {
     position: static;
     align-self: flex-end;
@@ -653,6 +721,12 @@ body.has-top-warning .mode-select select {
     background: #080a0f;
     color: #f5f7ff;
     font: inherit;
+}
+
+.setting-number input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    padding: 0;
 }
 
 .setting-number select {

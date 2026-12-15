@@ -1,4 +1,4 @@
-import { firebaseConfig } from "./firebase-config.js";
+import { getFirebaseServices } from "./firebase.js";
 
 const form = document.getElementById("accountForm");
 const title = document.getElementById("formTitle");
@@ -15,7 +15,6 @@ const switchPrompt = document.getElementById("switchPrompt");
 const switchModeButton = document.getElementById("switchModeButton");
 
 let isRegisterMode = false;
-let authClient;
 
 function setMode(registerMode) {
     isRegisterMode = registerMode;
@@ -39,33 +38,10 @@ function setMode(registerMode) {
     message.textContent = "";
 }
 
-function isFirebaseConfigured() {
-    return ["apiKey", "authDomain", "projectId", "appId"].every((key) => {
-        return typeof firebaseConfig[key] === "string" && firebaseConfig[key].trim().length > 0;
-    });
-}
-
-async function getAuthClient() {
-    if (authClient) {
-        return authClient;
-    }
-
-    const [{ initializeApp }, authModule] = await Promise.all([
-        import("https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js")
-    ]);
-
-    authClient = {
-        auth: authModule.getAuth(initializeApp(firebaseConfig)),
-        createUserWithEmailAndPassword: authModule.createUserWithEmailAndPassword,
-        signInWithEmailAndPassword: authModule.signInWithEmailAndPassword
-    };
-    return authClient;
-}
-
 function getErrorMessage(error) {
     const messages = {
         "auth/email-already-in-use": "An account already exists for this email.",
+        "auth/credential-already-in-use": "This email already has an account. Log in with that account instead.",
         "auth/invalid-credential": "The email or password is incorrect.",
         "auth/invalid-email": "Enter a valid email address.",
         "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
@@ -83,11 +59,6 @@ form.addEventListener("submit", async (event) => {
     event.preventDefault();
     message.textContent = "";
 
-    if (!isFirebaseConfigured()) {
-        message.textContent = "Firebase isn't configured yet. Add your web app settings in scripts/firebase-config.js.";
-        return;
-    }
-
     if (isRegisterMode && passwordInput.value !== confirmPasswordInput.value) {
         message.textContent = "Your passwords don't match.";
         confirmPasswordInput.focus();
@@ -99,13 +70,35 @@ form.addEventListener("submit", async (event) => {
     submitButton.textContent = registering ? "Creating account..." : "Logging in...";
 
     try {
-        const client = await getAuthClient();
-        const credential = registering
-            ? await client.createUserWithEmailAndPassword(client.auth, emailInput.value.trim(), passwordInput.value)
-            : await client.signInWithEmailAndPassword(client.auth, emailInput.value.trim(), passwordInput.value);
+        const { auth, authModule, firestore, firestoreModule } = await getFirebaseServices();
+        await auth.authStateReady();
+        const currentUser = auth.currentUser;
+        let credential;
+        if (registering && currentUser && currentUser.isAnonymous) {
+            const emailCredential = authModule.EmailAuthProvider.credential(
+                emailInput.value.trim(),
+                passwordInput.value
+            );
+            credential = await authModule.linkWithCredential(currentUser, emailCredential);
+            await firestoreModule.deleteDoc(
+                firestoreModule.doc(firestore, "guestAccounts", currentUser.uid)
+            );
+        } else if (registering) {
+            credential = await authModule.createUserWithEmailAndPassword(
+                auth,
+                emailInput.value.trim(),
+                passwordInput.value
+            );
+        } else {
+            credential = await authModule.signInWithEmailAndPassword(
+                auth,
+                emailInput.value.trim(),
+                passwordInput.value
+            );
+        }
 
         message.textContent = registering
-            ? `Account created for ${credential.user.email}.`
+            ? `Account created for ${credential.user.email}. Your guest account has been saved.`
             : `You're logged in as ${credential.user.email}.`;
         form.reset();
     } catch (error) {
@@ -118,3 +111,7 @@ form.addEventListener("submit", async (event) => {
 });
 
 setMode(false);
+
+if (new URLSearchParams(window.location.search).get("mode") === "register") {
+    setMode(true);
+}

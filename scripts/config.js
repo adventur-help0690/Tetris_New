@@ -40,12 +40,12 @@ const gameModes = {
     "20G": {
         id: "20G",
         name: "20G",
-        description: "Clear 20 lines with increased gravity."
+        description: "Clear 40 lines with increased gravity."
     },
     "20TSD": {
         id: "20TSD",
         name: "20 TSD",
-        description: "Clear 20 lines with T-Spin Doubles only."
+        description: "Clear 40 lines with T-Spin Doubles only."
     },
     "CHSE": {
         id: "CHSE",

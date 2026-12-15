@@ -42,7 +42,7 @@ let lineSendCount = 0;
 let lineSendMarginRemaining = 0;
 let lineSendPopups = [];
 let remainingLines = 40;
-let remainingTSD = 20;
+let remainingTSD = 40;
 let remainingTimeMs = BLITZ_DURATION_MS;
 let elapsedTimeMs = 0;
 let cheeseEnteredLines = 0;
@@ -81,12 +81,19 @@ function updateStats() {
         linesElement.textContent = String(lines);
     }
     const displayedTimeMs = currentGameMode.id === "Bltz" ? remainingTimeMs : elapsedTimeMs;
-    const totalSeconds = currentGameMode.id === "Bltz"
-        ? Math.ceil(displayedTimeMs / 1000)
-        : Math.floor(displayedTimeMs / 1000);
+    const totalSeconds = gamePreferences.display.showMilliseconds
+        ? Math.floor(displayedTimeMs / 1000)
+        : currentGameMode.id === "Bltz"
+            ? Math.ceil(displayedTimeMs / 1000)
+            : Math.floor(displayedTimeMs / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = String(totalSeconds % 60).padStart(2, "0");
-    timeElement.textContent = `${minutes}:${seconds}`;
+    if (gamePreferences.display.showMilliseconds) {
+        const milliseconds = String(Math.floor(displayedTimeMs) % 1000).padStart(3, "0");
+        timeElement.textContent = `${minutes}:${seconds}.${milliseconds}`;
+    } else {
+        timeElement.textContent = `${minutes}:${seconds}`;
+    }
     levelElement.textContent = String(level);
 }
 
@@ -165,7 +172,7 @@ function handleGameMode(event) {
     }
 
     if (currentGameMode.id === "20G") {
-        return lines >= 20 ? "Finish" : null;
+        return lines >= 40 ? "Finish" : null;
     }
 
     if (currentGameMode.id === "20TSD") {

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetris</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="profile.png">
+</head>
+
+<body>
+    <div id="versionText" class="version-text">v0.5.9</div>
+    <a class="menu-back" href="MainMenu.html">← Main Menu</a>
+    <section id="guestReminder" class="guest-reminder" hidden aria-live="polite">
+        <p>Your guest account has been active for 7 days. Create an account to keep your progress.</p>
+        <a href="Account.html?mode=register">Save progress</a>
+    </section>
+    <p id="progressStatus" class="progress-status" role="status" aria-live="polite"></p>
+    <main class="game">
+        <div class="left-column">
+            <aside class="panel hold-panel">
+                <h2>Hold</h2>
+                <canvas id="hold" width="96" height="96"></canvas>
+                <div class="action-text" id="actionText" aria-live="polite">
+                    <div id="spinAction"></div>
+                    <div id="lineAction"></div>
+                    <div id="b2bCounter"></div>
+                    <div id="combo"></div>
+                    <!-- <div id="scoreAction"></div> --> <!-- Debugging purpose, hide it if debug mode is off -->
+                </div>
+            </aside>
+            <div class="stats game-stats">
+                <div><span>Score</span><strong id="score">0</strong></div>
+                <div id="linesStat"><span id="linesLabel">Lines</span><strong id="lines">0</strong></div>
+                <div id="levelStat"><span>Level</span><strong id="level">1</strong></div>
+                <div id="timeStat"><span>Time</span><strong id="time">0:00</strong></div>
+            </div>
+        </div>
+
+        <div class="board-column">
+            <aside id="backfireQueue" class="backfire-queue" hidden aria-label="Backfire garbage queue">
+                <canvas id="backfireQueueCanvas" width="30" height="600"
+                    aria-label="No queued backfire garbage"></canvas>
+            </aside>
+            <section class="board-wrap">
+                <canvas id="board" width="300" height="600"></canvas>
+                <div id="perfectClear" class="perfect-clear" aria-live="polite"></div>
+                <div id="overlay" class="overlay">
+                    <div id="overlayTitle">Tetris</div>
+                    <button id="startButton" type="button">Start</button>
+                </div>
+            </section>
+            <canvas id="garbageHoleIndicator" width="300" height="30" hidden aria-label="Next garbage hole indicator"
+                title="Next garbage hole"></canvas>
+        </div>
+
+        <aside class="panel next-panel">
+            <h2>Next</h2>
+            <div id="next"></div>
+        </aside>
+    </main>
+
+    <aside class="viewport-controls" aria-label="Game controls">
+        <button id="settingsButton" class="settings-button" type="button" aria-label="Settings"
+            title="Settings">⚙️</button>
+        <div class="mode-control">
+            <label class="mode-select" for="gameMode">Mode
+                <select id="gameMode">
+                    <option value="40L">40 Lines</option>
+                    <option value="Bltz">Blitz</option>
+                    <option value="20G">20G</option>
+                    <option value="20TSD">20 TSD</option>
+                    <option value="CHSE">Cheese Race</option>
+                    <option value="ZEN">Zen</option>
+                    <option value="Endls" selected>Endless</option>
+                </select>
+            </label>
+            <p id="gameModeDescription" class="mode-description" aria-live="polite"></p>
+        </div>
+    </aside>
+
+    <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+        <div class="settings-header">
+            <h2 id="settingsTitle">Settings</h2>
+            <button id="closeSettingsButton" type="button" aria-label="Close settings">&times;</button>
+        </div>
+        <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+            <button type="button" role="tab" id="handlingTab" aria-selected="true"
+                aria-controls="handlingPanel">Handling</button>
+            <button type="button" role="tab" id="displayTab" aria-selected="false"
+                aria-controls="displayPanel">Display</button>
+            <button type="button" role="tab" id="keybindingsTab" aria-selected="false"
+                aria-controls="keybindingsPanel">Keybindings</button>
+            <button type="button" role="tab" id="appearanceTab" aria-selected="false"
+                aria-controls="appearancePanel">Appearance</button>
+            <button type="button" role="tab" id="zenTab" aria-selected="false" aria-controls="zenPanel">Zen</button>
+        </div>
+        <section id="handlingPanel" class="settings-panel" role="tabpanel" aria-labelledby="handlingTab">
+            <label class="setting-number" for="dasInput">
+                <span>DAS delay <small>frames</small></span>
+                <input id="dasInput" type="number" min="0" max="60" step="1">
+            </label>
+            <label class="setting-number" for="arrInput">
+                <span>ARR <small>frames</small></span>
+                <input id="arrInput" type="number" min="0.1" max="10" step="0.1">
+            </label>
+            <label class="setting-number" for="softDropInput">
+                <span>Soft-drop speed <small>multiplier</small></span>
+                <input id="softDropInput" type="number" min="1" max="100" step="1">
+            </label>
+        </section>
+        <section id="displayPanel" class="settings-panel" role="tabpanel" aria-labelledby="displayTab" hidden>
+            <label class="setting-number" for="showMillisecondsInput">
+                <span>Show milliseconds <small>(0.001s)</small></span>
+                <input id="showMillisecondsInput" type="checkbox">
+            </label>
+        </section>
+        <section id="keybindingsPanel" class="settings-panel" role="tabpanel" aria-labelledby="keybindingsTab" hidden>
+            <div id="keybindingsList" class="keybindings-list"></div>
+        </section>
+        <section id="appearancePanel" class="settings-panel" role="tabpanel" aria-labelledby="appearanceTab" hidden>
+            <label class="setting-number" for="spriteSheetSelect">
+                <span>Sprite sheet direction</span>
+                <select id="spriteSheetSelect">
+                    <option value="horizontal">Horizontal</option>
+                    <option value="vertical">Vertical</option>
+                </select>
+            </label>
+            <p class="settings-help">Upload one image containing the eight equal-sized square sprites in order: Z, L, O,
+                S, I, J, T, Garbage. Sprite size and spacing, including 1-pixel gaps and transparent padding, are
+                detected automatically.</p>
+            <div class="asset-input">
+                <span>Piece sprite sheet</span>
+                <input id="spriteSheetInput" type="file" accept="image/*" aria-label="Piece sprite sheet">
+                <button type="button" data-reset-asset="spriteSheet">Use default</button>
+            </div>
+            <div class="asset-input">
+                <span>Background</span>
+                <input id="backgroundImageInput" type="file" accept="image/*" aria-label="Background image">
+                <button type="button" data-reset-asset="background">Use default</button>
+            </div>
+        </section>
+        <section id="zenPanel" class="settings-panel" role="tabpanel" aria-labelledby="zenTab" hidden>
+            <label class="setting-number" for="zenGravityInput">
+                <span>Gravity <small>frames per row</small></span>
+                <input id="zenGravityInput" type="number" min="1" max="60" step="1">
+            </label>
+            <label class="setting-number" for="zenGarbageTimerEnabled">
+                <span>Garbage timer</span>
+                <input id="zenGarbageTimerEnabled" type="checkbox">
+            </label>
+            <label class="setting-number" for="zenGarbageTimerInput">
+                <span>Timer interval <small>seconds</small></span>
+                <input id="zenGarbageTimerInput" type="number" min="1" max="3600" step="1">
+            </label>
+            <label class="setting-number" for="zenGarbageLinesEnabled">
+                <span>Garbage lines</span>
+                <input id="zenGarbageLinesEnabled" type="checkbox">
+            </label>
+            <label class="setting-number" for="zenGarbageLinesInput">
+                <span>Lines per garbage batch</span>
+                <input id="zenGarbageLinesInput" type="number" min="1" max="20" step="1">
+            </label>
+            <label class="setting-number" for="zenGarbageMessinessInput">
+                <span>Garbage messiness <small>percent</small></span>
+                <input id="zenGarbageMessinessInput" type="number" min="0" max="100" step="1">
+            </label>
+            <label class="setting-number" for="zenBackfireEnabled">
+                <span>Backfire</span>
+                <input id="zenBackfireEnabled" type="checkbox">
+            </label>
+            <label class="setting-number" for="zenBackfireMultiplierInput">
+                <span>Backfire multiplier</span>
+                <input id="zenBackfireMultiplierInput" type="number" min="0" max="10" step="0.1">
+            </label>
+        </section>
+        <p id="settingsStatus" class="settings-status" role="status" aria-live="polite"></p>
+    </dialog>
+
+    <script src="scripts/MAIN.js"></script>
+    <script type="module">
+        import { initializeGuestLifecycle } from "./scripts/guest-lifecycle.js";
+        initializeGuestLifecycle();
+    </script>
+</body>
+
+</html>

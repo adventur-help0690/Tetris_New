@@ -65,6 +65,7 @@ function startGame() {
     pendingGarbageHoles = [];
     alignedGarbageHole = null;
     renderGarbageHoleIndicator();
+    document.querySelector(".viewport-controls").hidden = true;
 
     let countdown = COUNTDOWN_SECONDS;
     overlayTitle.textContent = String(countdown);
@@ -87,6 +88,7 @@ function startGame() {
 
 function beginGame() {
     if (typeof commitZenPreferences === "function") commitZenPreferences();
+    document.querySelector(".viewport-controls").hidden = true;
     if (testing) {
         board = generateBoard(testBoard);
         bag = [...testBag];
@@ -103,7 +105,7 @@ function beginGame() {
     lineSendMarginRemaining = 0;
     lineSendPopups = [];
     remainingLines = 40;
-    remainingTSD = 20;
+    remainingTSD = 40;
     remainingTimeMs = BLITZ_DURATION_MS;
     elapsedTimeMs = 0;
     cheeseEnteredLines = 0;
@@ -156,18 +158,44 @@ function beginGame() {
 function endGame(title = "Game Over") {
     running = false;
     currentPiece = null;
+    const completedMode = currentGameMode.id;
+    const completedScore = score;
     overlayTitle.textContent = title;
     startButton.textContent = "Restart";
     startButton.hidden = false;
     startButton.disabled = false;
     gameModeSelect.disabled = false;
+    document.querySelector(".viewport-controls").hidden = false;
     overlay.classList.remove("hidden");
     render();
+
+    import(new URL("scripts/firebase.js", document.baseURI).href)
+        .then(({ saveBestScore }) => saveBestScore(completedMode, completedScore))
+        .then((isNewBest) => {
+            document.getElementById("progressStatus").textContent = isNewBest
+                ? `New ${completedMode} personal best saved: ${completedScore.toLocaleString()}`
+                : "Game progress saved.";
+        })
+        .catch((error) => {
+            console.error("Unable to save game progress.", error);
+            document.getElementById("progressStatus").textContent =
+                "Game progress couldn't be saved. Check your connection and try again.";
+        });
+}
+
+const pageParams = new URLSearchParams(window.location.search);
+const requestedMode = pageParams.get("mode");
+if (requestedMode && [...gameModeSelect.options].some(option => option.value === requestedMode)) {
+    gameModeSelect.value = requestedMode;
 }
 
 gameModeSelect.addEventListener("change", handleGameModeSelection);
 startButton.addEventListener("click", startGame);
 window.addEventListener("keydown", handleKeyDown);
+window.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || document.getElementById("settingsDialog").open) return;
+    window.location.href = "MainMenu.html";
+});
 window.addEventListener("keyup", handleKeyUp);
 window.addEventListener("blur", () => {
     softDrop = false;

@@ -1,0 +1,129 @@
+import { firebaseConfig } from "./firebase-config.js";
+
+let servicesPromise;
+
+export function getFirebaseServices() {
+    if (!servicesPromise) {
+        servicesPromise = Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js")
+        ]).then(([appModule, authModule, firestoreModule]) => {
+            const app = appModule.initializeApp(firebaseConfig);
+            return {
+                auth: authModule.getAuth(app),
+                authModule,
+                firestore: firestoreModule.getFirestore(app),
+                firestoreModule
+            };
+        }).catch((error) => {
+            servicesPromise = null;
+            throw error;
+        });
+    }
+
+    return servicesPromise;
+}
+
+async function getOrCreateCurrentUser(auth, authModule) {
+    await auth.authStateReady();
+    return auth.currentUser || (await authModule.signInAnonymously(auth)).user;
+}
+
+export async function startGuestSession(onSession) {
+    const { auth, authModule, firestore, firestoreModule } = await getFirebaseServices();
+    const user = await getOrCreateCurrentUser(auth, authModule);
+
+    if (!user.isAnonymous) {
+        onSession({ user, isGuest: false, createdAt: null });
+        return;
+    }
+
+    const guestRef = firestoreModule.doc(firestore, "guestAccounts", user.uid);
+    const guestSnapshot = await firestoreModule.getDoc(guestRef);
+    const now = firestoreModule.serverTimestamp();
+
+    if (guestSnapshot.exists()) {
+        await firestoreModule.updateDoc(guestRef, { lastActiveAt: now });
+    } else {
+        await firestoreModule.setDoc(guestRef, {
+            createdAt: now,
+            lastActiveAt: now
+        });
+    }
+
+    const initialData = guestSnapshot.exists() ? guestSnapshot.data() : null;
+    const createdAt = initialData && initialData.createdAt
+        ? initialData.createdAt.toMillis()
+        : Date.now();
+    onSession({ user, isGuest: true, createdAt });
+
+    let lastActivityWrite = Date.now();
+    let writeInProgress = false;
+    const recordActivity = async () => {
+        if (document.visibilityState !== "visible" ||
+            Date.now() - lastActivityWrite < 15 * 60 * 1000 ||
+            writeInProgress) {
+            return;
+        }
+
+        writeInProgress = true;
+        try {
+            await firestoreModule.updateDoc(guestRef, {
+                lastActiveAt: firestoreModule.serverTimestamp()
+            });
+            lastActivityWrite = Date.now();
+        } catch (error) {
+            console.error("Unable to update guest activity.", error);
+            onSession({ user, isGuest: true, createdAt, error });
+        } finally {
+            writeInProgress = false;
+        }
+    };
+
+    ["pointerdown", "keydown", "touchstart", "visibilitychange"].forEach((eventName) => {
+        window.addEventListener(eventName, recordActivity, { passive: true });
+    });
+}
+
+export async function saveBestScore(mode, score) {
+    const validModes = ["Endls", "40L", "Bltz", "20G", "20TSD", "CHSE"];
+    if (!validModes.includes(mode) || !Number.isSafeInteger(score) || score < 0) {
+        throw new Error("Cannot save an invalid game result.");
+    }
+
+    const { auth, authModule, firestore, firestoreModule } = await getFirebaseServices();
+    const user = await getOrCreateCurrentUser(auth, authModule);
+    const scoreRef = firestoreModule.doc(firestore, "players", user.uid, "bestScores", mode);
+
+    return firestoreModule.runTransaction(firestore, async (transaction) => {
+        const scoreSnapshot = await transaction.get(scoreRef);
+        const previousBest = scoreSnapshot.exists() ? scoreSnapshot.data().bestScore : -1;
+        if (previousBest >= score) {
+            return false;
+        }
+
+        transaction.set(scoreRef, {
+            bestScore: score,
+            updatedAt: firestoreModule.serverTimestamp()
+        });
+        return true;
+    });
+}
+
+export async function getBestScores() {
+    const { auth, firestore, firestoreModule } = await getFirebaseServices();
+    await auth.authStateReady();
+    const user = auth.currentUser;
+    if (!user) {
+        return {};
+    }
+
+    const scores = await firestoreModule.getDocs(
+        firestoreModule.collection(firestore, "players", user.uid, "bestScores")
+    );
+    return Object.fromEntries(scores.docs.map((score) => [
+        score.id,
+        score.data().bestScore
+    ]));
+}
