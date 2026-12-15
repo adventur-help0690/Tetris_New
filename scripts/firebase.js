@@ -104,7 +104,7 @@ export async function saveGameRecord(mode, value) {
         throw new Error("Cannot save an invalid game result.");
     }
     const field = recordFields[mode];
-    if (!field || !Number.isSafeInteger(value) || value < 0 ||
+    if (!Number.isSafeInteger(value) || value < 0 ||
         (field === "bestTimeMs" && value === 0)) {
         throw new Error("Cannot save an invalid game result.");
     }
@@ -118,21 +118,13 @@ export async function saveGameRecord(mode, value) {
         "bestScores",
         mode
     );
-    const worldRecordRef = firestoreModule.doc(firestore, "worldRecords", mode);
 
     return firestoreModule.runTransaction(firestore, async (transaction) => {
-        const [personalBestSnapshot, worldRecordSnapshot] = await Promise.all([
-            transaction.get(personalBestRef),
-            transaction.get(worldRecordRef)
-        ]);
+        const personalBestSnapshot = await transaction.get(personalBestRef);
         const previousPersonalBest = personalBestSnapshot.exists()
             ? personalBestSnapshot.data()[field]
             : null;
-        const previousWorldRecord = worldRecordSnapshot.exists()
-            ? worldRecordSnapshot.data().value
-            : null;
         const isNewPersonalBest = isBetterRecord(mode, value, previousPersonalBest);
-        const isNewWorldRecord = isBetterRecord(mode, value, previousWorldRecord);
 
         if (isNewPersonalBest) {
             transaction.set(personalBestRef, {
@@ -140,14 +132,8 @@ export async function saveGameRecord(mode, value) {
                 updatedAt: firestoreModule.serverTimestamp()
             });
         }
-        if (isNewWorldRecord) {
-            transaction.set(worldRecordRef, {
-                value,
-                updatedAt: firestoreModule.serverTimestamp()
-            });
-        }
 
-        return { isNewPersonalBest, isNewWorldRecord };
+        return { isNewPersonalBest, isNewWorldRecord: false };
     });
 }
 

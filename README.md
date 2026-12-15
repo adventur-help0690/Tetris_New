@@ -1,4 +1,4 @@
-# Modern Tetris - HTML (v0.6.0.1)
+# Modern Tetris - HTML (v0.6.1.1)
 
 A browser-based modern Tetris game built with HTML canvas and vanilla JavaScript.
 
