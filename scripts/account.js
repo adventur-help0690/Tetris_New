@@ -3,6 +3,8 @@ import { getFirebaseServices } from "./firebase.js";
 const form = document.getElementById("accountForm");
 const title = document.getElementById("formTitle");
 const description = document.getElementById("formDescription");
+const usernameField = document.getElementById("usernameField");
+const usernameInput = document.getElementById("username");
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const confirmPasswordField = document.getElementById("confirmPasswordField");
@@ -26,6 +28,8 @@ function setMode(registerMode) {
         ? "Create an account to save your place."
         : "Log in to continue playing.";
     submitButton.textContent = registerMode ? "Create account" : "Login";
+    usernameField.hidden = !registerMode;
+    usernameInput.required = registerMode;
     confirmPasswordField.hidden = !registerMode;
     confirmPasswordInput.required = registerMode;
     passwordInput.autocomplete = registerMode ? "new-password" : "current-password";
@@ -65,6 +69,12 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
+    if (isRegisterMode && /\s/.test(usernameInput.value)) {
+        message.textContent = "Username must not contain spaces.";
+        usernameInput.focus();
+        return;
+    }
+
     const registering = isRegisterMode;
     submitButton.disabled = true;
     submitButton.textContent = registering ? "Creating account..." : "Logging in...";
@@ -97,8 +107,14 @@ form.addEventListener("submit", async (event) => {
             );
         }
 
+        if (registering) {
+            await authModule.updateProfile(credential.user, {
+                displayName: usernameInput.value
+            });
+        }
+
         message.textContent = registering
-            ? `Account created for ${credential.user.email}. Your guest account has been saved.`
+            ? `Account created for ${credential.user.email}. Your username is ${credential.user.displayName}.`
             : `You're logged in as ${credential.user.email}.`;
         form.reset();
     } catch (error) {
@@ -108,6 +124,12 @@ form.addEventListener("submit", async (event) => {
         submitButton.disabled = false;
         submitButton.textContent = isRegisterMode ? "Create account" : "Login";
     }
+});
+
+usernameInput.addEventListener("input", () => {
+    usernameInput.setCustomValidity(/\s/.test(usernameInput.value)
+        ? "Username must not contain spaces."
+        : "");
 });
 
 setMode(false);

@@ -27,7 +27,9 @@ export async function initializeGuestLifecycle() {
                 accountLink.href = isGuest ? "Account.html?mode=register" : "Account.html";
             }
             if (guestStatus) {
-                guestStatus.textContent = isGuest ? "Playing as guest" : `Signed in as ${user.email}`;
+                guestStatus.textContent = isGuest
+                    ? "Playing as guest"
+                    : `Signed in as ${user.displayName || user.email}`;
             }
             guestCreatedAt = isGuest ? createdAt : null;
             showGuestReminder(guestCreatedAt);

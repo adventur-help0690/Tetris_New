@@ -32,6 +32,17 @@ a:focus-visible {
     outline-offset: 3px;
 }
 
+.version-text {
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    z-index: 5;
+    color: #aeb8c9;
+    font-size: 12px;
+    line-height: 1;
+    pointer-events: none;
+}
+
 .menu-page {
     display: flex;
     width: min(1120px, 100%);
@@ -301,7 +312,7 @@ a:focus-visible {
     align-items: center;
 }
 
-.setting-number > span {
+.setting-number>span {
     grid-column: 1;
 }
 
@@ -347,8 +358,8 @@ a:focus-visible {
     background: #10131a;
 }
 
-.keybinding-row > span:first-child,
-.asset-input > span {
+.keybinding-row>span:first-child,
+.asset-input>span {
     min-width: 100px;
     font-weight: 700;
 }
@@ -484,6 +495,7 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {

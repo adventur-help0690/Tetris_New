@@ -10,6 +10,7 @@
 </head>
 
 <body>
+    <div id="versionText" class="version-text">v0.6.0.1</div>
     <main class="account-page">
         <a class="brand" href="index.html" aria-label="Tetris home">
             <img class="brand-logo" src="profile.png" alt="">
@@ -29,6 +30,14 @@
             </div>
 
             <form id="accountForm">
+                <label id="usernameField" class="field" for="username" hidden>
+                    <span>Username</span>
+                    <input id="username" name="username" type="text" autocomplete="username"
+                        placeholder="Choose a username" pattern="\S+" title="Username must not contain spaces."
+                        aria-describedby="usernameHint">
+                    <small id="usernameHint" class="field-hint">Usernames cannot contain spaces.</small>
+                </label>
+
                 <label class="field" for="email">
                     <span>Email</span>
                     <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com"
