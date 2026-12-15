@@ -21,13 +21,63 @@ service cloud.firestore {
 
     match /players/{userId}/bestScores/{modeId} {
       allow read: if request.auth != null && request.auth.uid == userId;
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
         && request.auth.uid == userId
-        && modeId in ['Endls', '40L', 'Bltz', '20G', '20TSD', 'CHSE']
-        && request.resource.data.keys().hasOnly(['bestScore', 'updatedAt'])
-        && request.resource.data.bestScore is int
-        && request.resource.data.bestScore >= 0
+        && request.resource.data.updatedAt == request.time
+        && (
+          (modeId == 'Bltz'
+            && request.resource.data.keys().hasOnly(['bestScore', 'updatedAt'])
+            && request.resource.data.bestScore is int
+            && request.resource.data.bestScore >= 0)
+          ||
+          (modeId in ['40L', '20G', '20TSD', 'CHSE']
+            && request.resource.data.keys().hasOnly(['bestTimeMs', 'updatedAt'])
+            && request.resource.data.bestTimeMs is int
+            && request.resource.data.bestTimeMs > 0)
+        );
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.updatedAt == request.time
+        && (
+          (modeId == 'Bltz'
+            && request.resource.data.keys().hasOnly(['bestScore', 'updatedAt'])
+            && request.resource.data.bestScore is int
+            && request.resource.data.bestScore >= 0
+            && (!('bestScore' in resource.data)
+              || request.resource.data.bestScore > resource.data.bestScore))
+          ||
+          (modeId in ['40L', '20G', '20TSD', 'CHSE']
+            && request.resource.data.keys().hasOnly(['bestTimeMs', 'updatedAt'])
+            && request.resource.data.bestTimeMs is int
+            && request.resource.data.bestTimeMs > 0
+            && (!('bestTimeMs' in resource.data)
+              || request.resource.data.bestTimeMs < resource.data.bestTimeMs))
+        );
+      allow delete: if false;
+    }
+
+    match /worldRecords/{modeId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && modeId in ['Bltz', '40L', '20G', '20TSD', 'CHSE']
+        && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+        && request.resource.data.value is int
+        && request.resource.data.value >= 0
+        && (modeId == 'Bltz' || request.resource.data.value > 0)
         && request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null
+        && modeId in ['Bltz', '40L', '20G', '20TSD', 'CHSE']
+        && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+        && request.resource.data.value is int
+        && request.resource.data.value >= 0
+        && request.resource.data.updatedAt == request.time
+        && (
+          (modeId == 'Bltz' && request.resource.data.value > resource.data.value)
+          ||
+          (modeId in ['40L', '20G', '20TSD', 'CHSE']
+            && request.resource.data.value > 0
+            && request.resource.data.value < resource.data.value)
+        );
       allow delete: if false;
     }
   }

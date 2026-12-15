@@ -88,6 +88,9 @@ function startGame() {
 
 function beginGame() {
     if (typeof commitZenPreferences === "function") commitZenPreferences();
+    const progressStatus = document.getElementById("progressStatus");
+    progressStatus.textContent = "";
+    progressStatus.classList.remove("achievement-pb", "achievement-wr");
     document.querySelector(".viewport-controls").hidden = true;
     if (testing) {
         board = generateBoard(testBoard);
@@ -159,7 +162,6 @@ function endGame(title = "Game Over") {
     running = false;
     currentPiece = null;
     const completedMode = currentGameMode.id;
-    const completedScore = score;
     overlayTitle.textContent = title;
     startButton.textContent = "Restart";
     startButton.hidden = false;
@@ -169,18 +171,48 @@ function endGame(title = "Game Over") {
     overlay.classList.remove("hidden");
     render();
 
+    let recordType = null;
+    if (completedMode === "Bltz" && title === "Time Up") {
+        recordType = "score";
+    } else if (["40L", "20G", "20TSD", "CHSE"].includes(completedMode) && title === "Finish") {
+        recordType = "time";
+    }
+    if (!recordType) return;
+
+    const recordValue = recordType === "score" ? score : Math.round(elapsedTimeMs);
+    const completedModeName = currentGameMode.name;
     import(new URL("scripts/firebase.js", document.baseURI).href)
-        .then(({ saveBestScore }) => saveBestScore(completedMode, completedScore))
-        .then((isNewBest) => {
-            document.getElementById("progressStatus").textContent = isNewBest
-                ? `New ${completedMode} personal best saved: ${completedScore.toLocaleString()}`
-                : "Game progress saved.";
+        .then(({ saveGameRecord }) => saveGameRecord(completedMode, recordValue))
+        .then(({ isNewPersonalBest, isNewWorldRecord }) => {
+            const status = document.getElementById("progressStatus");
+            const formattedValue = recordType === "score"
+                ? recordValue.toLocaleString()
+                : formatRecordTime(recordValue);
+            status.classList.toggle("achievement-wr", isNewWorldRecord);
+            status.classList.toggle("achievement-pb", isNewPersonalBest && !isNewWorldRecord);
+            if (isNewWorldRecord) {
+                status.textContent =
+                    `Congratulations! WORLD RECORD! ${completedModeName}: ${formattedValue} — new personal best!`;
+            } else if (isNewPersonalBest) {
+                status.textContent =
+                    `Congratulations on your new personal best! ${completedModeName}: ${formattedValue}`;
+            } else {
+                status.textContent = "Game progress saved.";
+            }
         })
         .catch((error) => {
             console.error("Unable to save game progress.", error);
             document.getElementById("progressStatus").textContent =
                 "Game progress couldn't be saved. Check your connection and try again.";
         });
+}
+
+function formatRecordTime(milliseconds) {
+    const totalSeconds = Math.floor(milliseconds / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = String(totalSeconds % 60).padStart(2, "0");
+    const remainder = String(milliseconds % 1000).padStart(3, "0");
+    return `${minutes}:${seconds}.${remainder}`;
 }
 
 const pageParams = new URLSearchParams(window.location.search);

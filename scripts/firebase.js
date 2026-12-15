@@ -86,44 +86,93 @@ export async function startGuestSession(onSession) {
     });
 }
 
-export async function saveBestScore(mode, score) {
-    const validModes = ["Endls", "40L", "Bltz", "20G", "20TSD", "CHSE"];
-    if (!validModes.includes(mode) || !Number.isSafeInteger(score) || score < 0) {
+const recordFields = {
+    "40L": "bestTimeMs",
+    Bltz: "bestScore",
+    "20G": "bestTimeMs",
+    "20TSD": "bestTimeMs",
+    CHSE: "bestTimeMs"
+};
+
+function isBetterRecord(mode, candidate, previous) {
+    return !Number.isSafeInteger(previous) ||
+        (mode === "Bltz" ? candidate > previous : candidate < previous);
+}
+
+export async function saveGameRecord(mode, value) {
+    if (!Object.prototype.hasOwnProperty.call(recordFields, mode)) {
+        throw new Error("Cannot save an invalid game result.");
+    }
+    const field = recordFields[mode];
+    if (!field || !Number.isSafeInteger(value) || value < 0 ||
+        (field === "bestTimeMs" && value === 0)) {
         throw new Error("Cannot save an invalid game result.");
     }
 
     const { auth, authModule, firestore, firestoreModule } = await getFirebaseServices();
     const user = await getOrCreateCurrentUser(auth, authModule);
-    const scoreRef = firestoreModule.doc(firestore, "players", user.uid, "bestScores", mode);
+    const personalBestRef = firestoreModule.doc(
+        firestore,
+        "players",
+        user.uid,
+        "bestScores",
+        mode
+    );
+    const worldRecordRef = firestoreModule.doc(firestore, "worldRecords", mode);
 
     return firestoreModule.runTransaction(firestore, async (transaction) => {
-        const scoreSnapshot = await transaction.get(scoreRef);
-        const previousBest = scoreSnapshot.exists() ? scoreSnapshot.data().bestScore : -1;
-        if (previousBest >= score) {
-            return false;
+        const [personalBestSnapshot, worldRecordSnapshot] = await Promise.all([
+            transaction.get(personalBestRef),
+            transaction.get(worldRecordRef)
+        ]);
+        const previousPersonalBest = personalBestSnapshot.exists()
+            ? personalBestSnapshot.data()[field]
+            : null;
+        const previousWorldRecord = worldRecordSnapshot.exists()
+            ? worldRecordSnapshot.data().value
+            : null;
+        const isNewPersonalBest = isBetterRecord(mode, value, previousPersonalBest);
+        const isNewWorldRecord = isBetterRecord(mode, value, previousWorldRecord);
+
+        if (isNewPersonalBest) {
+            transaction.set(personalBestRef, {
+                [field]: value,
+                updatedAt: firestoreModule.serverTimestamp()
+            });
+        }
+        if (isNewWorldRecord) {
+            transaction.set(worldRecordRef, {
+                value,
+                updatedAt: firestoreModule.serverTimestamp()
+            });
         }
 
-        transaction.set(scoreRef, {
-            bestScore: score,
-            updatedAt: firestoreModule.serverTimestamp()
-        });
-        return true;
+        return { isNewPersonalBest, isNewWorldRecord };
     });
 }
 
-export async function getBestScores() {
+export async function getGameRecords() {
     const { auth, firestore, firestoreModule } = await getFirebaseServices();
     await auth.authStateReady();
     const user = auth.currentUser;
     if (!user) {
-        return {};
+        return { personalBests: {}, worldRecords: {} };
     }
 
-    const scores = await firestoreModule.getDocs(
-        firestoreModule.collection(firestore, "players", user.uid, "bestScores")
-    );
-    return Object.fromEntries(scores.docs.map((score) => [
-        score.id,
-        score.data().bestScore
-    ]));
+    const [personalBestSnapshot, worldRecordSnapshots] = await Promise.all([
+        firestoreModule.getDocs(
+            firestoreModule.collection(firestore, "players", user.uid, "bestScores")
+        ),
+        Promise.all(Object.keys(recordFields).map((mode) =>
+            firestoreModule.getDoc(firestoreModule.doc(firestore, "worldRecords", mode))
+        ))
+    ]);
+
+    const personalBests = Object.fromEntries(personalBestSnapshot.docs
+        .filter((record) => recordFields[record.id])
+        .map((record) => [record.id, record.data()[recordFields[record.id]]]));
+    const worldRecords = Object.fromEntries(worldRecordSnapshots
+        .map((record) => [record.id, record.exists() ? record.data().value : null]));
+
+    return { personalBests, worldRecords };
 }

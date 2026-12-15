@@ -104,12 +104,40 @@ body {
     bottom: 12px;
     left: 50%;
     z-index: 6;
+    width: min(90vw, 700px);
     margin: 0;
     color: #b7b4ff;
     font-size: 13px;
     text-align: center;
     text-shadow: 0 1px 4px #000;
     transform: translateX(-50%);
+}
+
+.progress-status.achievement-pb,
+.progress-status.achievement-wr {
+    color: transparent;
+    background: linear-gradient(90deg, #ff4d6d, #ffcf56, #60e7a5, #55d7ff, #ac70ff, #ff4d6d);
+    background-size: 250% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: achievement-rainbow 2.4s linear infinite;
+}
+
+.progress-status.achievement-pb {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.progress-status.achievement-wr {
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 900;
+    text-shadow: 0 0 12px #b58aff99;
+}
+
+@keyframes achievement-rainbow {
+    to {
+        background-position: 250% center;
+    }
 }
 
 .game {
@@ -870,5 +898,13 @@ body.has-top-warning .mode-select select {
 
     .mode-description {
         font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .progress-status.achievement-pb,
+    .progress-status.achievement-wr {
+        animation: none;
+        background-position: center;
     }
 }

@@ -240,6 +240,17 @@ a:focus-visible {
     font-weight: 700;
 }
 
+.world-record {
+    color: #ffd479;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.record-untracked {
+    color: var(--muted);
+    font-size: 12px;
+}
+
 .settings-dialog {
     width: min(560px, calc(100vw - 32px));
     max-height: 90vh;
